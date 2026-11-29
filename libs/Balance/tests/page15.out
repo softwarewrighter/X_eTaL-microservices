@@ -1,0 +1,12 @@
+0.246 0.639 0.025 0.2015 0.881
+ok: the costs of page 15, to four places
+ok: D chosen
+ok: cheapest first, C left out
+ok: C would be cheapest if healthy
+ok: the weights are shares: 5 7 8 is 25 35 40
+ok: no healthy instance: 0
+ok: latency alone: D (8 ms)
+ok: CPU alone: A (32 %)
+ok: stale measurements: all 20 to D
+ok: least outstanding from page 15's active counts
+ok: 20 more requests level A and D at 17; B (24) gets none

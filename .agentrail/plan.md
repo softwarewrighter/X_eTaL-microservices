@@ -49,16 +49,22 @@ deploy it, monitor it, debug it, experiment with it and adapt it?
 `XETAL_COMMIT` (X_eTaL's `docs/vendoring.md`): `just xetal` clones it
 into the gitignored `work/xetal/` and links `bin/xetal`. X_eTaL-libraries
 is used at `XETAL_LIBRARIES_COMMIT`, cloned into `work/xetal-libraries/`.
-X_eTaL-FBP will be pinned the same way (`XETAL_FBP_COMMIT`,
-`work/xetal-fbp/`, already on the search path in `scripts/libpath.sh`)
-once it has a library to use; today it holds only the research. The
+X_eTaL-FBP is used at `XETAL_FBP_COMMIT`, cloned into `work/xetal-fbp/`
+(from 2026-11-27, its first library, Connections); its libraries come
+before X_eTaL-libraries' on the search path, as its README asks. The
 direction is one way: this repository depends on X_eTaL-FBP,
 X_eTaL-libraries and X_eTaL; none of them ever depends on this one.
 (The research's page 64 also allows a direct use of X_eTaL-extensions.)
 A pin moves at a saga start or when an ask has landed, never mid-step,
 one pin at a time, in its own commit after the gate. The first pins:
 X_eTaL `8c49bd8` (the commit X_eTaL-libraries is known good with) and
-X_eTaL-libraries `c7e812e` (its head, 2026-11-24).
+X_eTaL-libraries `c7e812e` (its head, 2026-11-24). X_eTaL moved to
+`ba6406b` on 2026-11-26, between steps 3 and 4, ahead of the commit
+X_eTaL-libraries pins (`8c49bd8`): Graphs and Check pass the gate there,
+and the only change here was simpler inferred types (X_eTaL's T10).
+X_eTaL-FBP first pinned at `45af750` on 2026-11-27 (it pins X_eTaL
+`04c4c84`; Connections' test and demo outputs are the same at
+`ba6406b`).
 
 **M2. The four planes.** Specification (contracts, topology, policies,
 deployment), control (discovery, routing, deployment, health), data
@@ -169,7 +175,10 @@ regrouped by what can be built before X_eTaL-FBP delivers.
       `docs/xetal-FBP-asks.md`.
    3. `topology`: libs/Topology, with the order-processing graph of
       pages 6 and 8 as its fixture.
-   4. `balance`: libs/Balance, with page 15 as its fixture.
+   4. `balance`: libs/Balance, with page 15 as its fixture (done
+      2026-11-28: least cost, round robin, smooth weighted round robin,
+      least outstanding, power of two choices on Random's Philox,
+      consistent hashing).
    5. `rollout`: libs/Rollout, with page 13 as its fixture.
    6. `envelope`: libs/Envelope, typed outcomes and the effect guard.
    7. `health`: libs/Health, heartbeats and the five levels.
@@ -200,3 +209,9 @@ regrouped by what can be built before X_eTaL-FBP delivers.
 - 2026-11-24: X_eTaL-FBP is a separate repository worked on elsewhere;
   this one may depend on it, never the reverse (the user).
 - 2026-11-24: commit to `main` and push after every step (the user).
+- 2026-11-27: X_eTaL moved to `ba6406b` and X_eTaL-FBP pinned at
+  `45af750` (the user); pins move only with the user's go-ahead.
+- 2026-11-28: Balance's random draws and hash places come from
+  X_eTaL-libraries' pure Philox sampling (`r:s_amples`,
+  `r:s_ampleKeys`), not `r_oll!`, so a library function stays pure
+  and its seed is an argument.

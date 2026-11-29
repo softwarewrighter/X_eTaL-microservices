@@ -1,0 +1,216 @@
+## Balance: which instance of a service gets the next request -- weighted
+## least cost over measurements, round robin, smooth weighted round
+## robin, least outstanding requests, power of two choices and
+## consistent hashing on a ring -- and how a workload spreads over the
+## instances, to compare them.
+## Import it with an alias of your choice: "lb:" u_se< "Balance".
+## Put libs/Balance/src on XETAL_PATH ("just path"); the reference is libs/Balance/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## n instances are numbered 1 to n. What is known of them is an
+## instance table, an n by k matrix m of measurements (one row per
+## instance: CPU %, queue length, latency in ms, ...), and a health mask,
+## a vector of n 1s and 0s; an unhealthy instance is never chosen. A
+## choice is an instance number, or 0 when no instance is healthy. Every
+## function is pure: the "random" choices are drawn from a seed with
+## X_eTaL-libraries' Random (Philox, counter based), so the same seed
+## gives the same choices.
+
+"r:" u_se< "Random"
+
+### Helpers
+
+## The positions of the healthy instances.
+h:u_p := { healthy -> w_here healthy > 0 }
+
+## The first position of the least item of v (the lowest number wins a
+## tie).
+h:l_east := { v -> f_irst g_rade v }
+
+## (i, n) h:b_ump a: a with 1 added to item i of its n items.
+h:b_ump := { (i, n) a -> a + i = r_ange n }
+
+### Weighted least cost
+
+## (scales, weights) c_ost m: each instance's cost, lower is better: the
+## sum over the measurements of measurement / scale times its weight,
+## the weights taken as shares of their sum (25 35 40 is .25 .35 .40).
+## A scale is the value that counts as 1 (CPU 100 %, a queue of 20, 50
+## ms): fixed, so that one instance's cost does not change when another
+## is added or removed.
+## >> "lb:" u_se< "Balance"
+## >> (100 20 50, 25 35 40) lb:c_ost 2 3 r_eshape 32 4 12  41 2 8
+## 0.246 0.2015
+l:c_ost := { (scales, weights) m ->
+  w := weights / '+ r_/ weights
+  '+ r_/_2 (m / (s_hape m) r_eshape scales) * (s_hape m) r_eshape w
+}
+
+## (scales, weights, healthy) r_anked m: the healthy instances, cheapest
+## first (the lower number first on equal cost).
+## >> "lb:" u_se< "Balance"
+## >> (100 20 50, 25 35 40, 1 0 1) lb:r_anked 3 3 r_eshape 32 4 12  10 0 0  41 2 8
+## 3 1
+l:r_anked := { (scales, weights, healthy) m ->
+  c := (scales, weights) l:c_ost m
+  up := h:u_p healthy
+  (g_rade up s_elect c) s_elect up
+}
+
+## (scales, weights, healthy) l_eastCost m: the healthy instance of
+## least cost, 0 when none is healthy.
+## >> "lb:" u_se< "Balance"
+## >> (100 20 50, 25 35 40, 1 1) lb:l_eastCost 2 3 r_eshape 32 4 12  41 2 8
+## 2
+l:l_eastCost := { (scales, weights, healthy) m ->
+  r := (scales, weights, healthy) l:r_anked m
+  0 = t_ally r ? 0
+  f_irst r
+}
+
+### Round robin
+
+## healthy n_ext last: the healthy instance after instance last, in
+## turn, wrapping round to the first; 0 when none is healthy. Start a
+## round with last 0.
+## >> "lb:" u_se< "Balance"
+## >> 1 0 1 1 lb:n_ext 4
+## 1
+l:n_ext := { healthy last ->
+  up := h:u_p healthy
+  0 = t_ally up ? 0
+  after := (up > last) r_eplicate up
+  0 = t_ally after ? f_irst up
+  f_irst after
+}
+
+## healthy r_oundRobin k: the instances k requests go to, in turn over
+## the healthy ones, from the first; k 0s when none is healthy.
+## >> "lb:" u_se< "Balance"
+## >> 1 0 1 1 lb:r_oundRobin 5
+## 1 3 4 1 3
+l:r_oundRobin := { healthy k ->
+  up := h:u_p healthy
+  0 = t_ally up ? k r_eshape 0
+  k r_eshape up
+}
+
+## weights s_mooth k: the instances k requests go to by smooth weighted
+## round robin (nginx's): instance i gets weights[i] of every sum of the
+## weights requests, spread out rather than in a burst. Give an
+## unhealthy instance weight 0 (weights * healthy).
+## >> "lb:" u_se< "Balance"
+## >> 5 1 1 lb:s_mooth 7
+## 1 1 2 1 3 1 1
+l:s_mooth := { weights k ->
+  n := t_ally weights
+  total := '+ r_/ weights
+  (_, picks) := k '{ (cur, picks) ->
+    c := cur + weights
+    i := h:l_east n_eg c
+    (c - total * i = r_ange n, picks c_at i)
+  } p_ower (weights * 0, 0 r_eshape 0)
+  picks
+}
+
+### Least outstanding requests
+
+## (active, healthy) l_eastOutstanding k: the instances k requests go
+## to, each to the healthy instance with the fewest requests in progress
+## (active), counting the ones sent before it (none finishes meanwhile);
+## the lower number wins a tie.
+## >> "lb:" u_se< "Balance"
+## >> (8 24 0 6, 1 1 0 1) lb:l_eastOutstanding 4
+## 4 4 1 4
+l:l_eastOutstanding := { (active, healthy) k ->
+  n := t_ally active
+  up := h:u_p healthy
+  0 = t_ally up ? k r_eshape 0
+  (_, picks) := k '{ (a, picks) ->
+    i := (h:l_east up s_elect a) s_elect up
+    ((i, n) h:b_ump a, picks c_at i)
+  } p_ower (active, 0 r_eshape 0)
+  picks
+}
+
+### Power of two choices
+
+## (seed, j, h) h:t_wo: request j's two different draws from h healthy
+## positions (1 to h), from the seed; both 1 when h is 1.
+h:t_wo := { (seed, j, h) ->
+  u := seed r:s_amples 2 4 r_eshape (j c_at 1 0 0) c_at j c_at 2 0 0
+  a := 1 + f_loor (f_loat h) * f_irst u
+  b := 1 + f_loor (f_loat h - 1) * 2 s_elect u
+  h = 1 ? 1 1
+  a c_at b + b >= a
+}
+
+## (seed, active, healthy) t_woChoices k: the instances k requests go
+## to by the power of two choices: for each request two different
+## healthy instances are drawn at random (from the seed) and it goes to
+## the one with fewer requests in progress, counting the ones sent
+## before it. Nearly as even as least outstanding, while each choice
+## looks at two instances only (and many balancers choosing at once do
+## not all pick the same idle one).
+## >> "lb:" u_se< "Balance"
+## >> 3 lb:c_ounts (1, 0 0 0, 1 1 1) lb:t_woChoices 30
+## 9 10 11
+l:t_woChoices := { (seed, active, healthy) k ->
+  n := t_ally active
+  up := h:u_p healthy
+  0 = t_ally up ? k r_eshape 0
+  (_, picks) := k '{ (a, picks) ->
+    pair := (h:t_wo (seed, 1 + t_ally picks, t_ally up)) s_elect up
+    i := (h:l_east pair s_elect a) s_elect pair
+    ((i, n) h:b_ump a, picks c_at i)
+  } p_ower (active, 0 r_eshape 0)
+  picks
+}
+
+### Consistent hashing
+
+## seed h_ash keys: each key's place on the ring, a whole number from 0
+## to 2^32 - 1, the same for the same seed and key.
+## >> "lb:" u_se< "Balance"
+## >> (7 lb:h_ash 1 2 3) = 7 lb:h_ash 1 2 3
+## 1 1 1
+l:h_ash := { seed keys ->
+  n := t_ally keys
+  seed r:s_ampleKeys o_\ (4 c_at n) r_eshape keys c_at (n r_eshape 2) c_at (2 * n) r_eshape 0
+}
+
+## (seed, vnodes) r_ing healthy: the ring, a tuple (places, owners)
+## sorted by place: each healthy instance at vnodes places (its virtual
+## nodes), so that each owns about an equal share of the ring.
+## >> "lb:" u_se< "Balance"
+## >> 3 lb:c_ounts ((7, 50) lb:r_ing 1 0 1) lb:o_wner 7 lb:h_ash r_ange 1000
+## 491 0 509
+l:r_ing := { (seed, vnodes) healthy ->
+  up := h:u_p healthy
+  p := vnodes * t_ally up
+  inst := (vnodes + 0 * up) r_eplicate up
+  v := 1 + ((r_ange p) - 1) m_od vnodes
+  places := seed l:h_ash (inst * 1000000) + v
+  o := g_rade places
+  (o s_elect places, o s_elect inst)
+}
+
+## ring o_wner keys: the instance each key goes to: the owner of the
+## first place on the ring at or after the key's place, wrapping round
+## to the first. Only the keys of an instance that leaves the ring move.
+## >> "lb:" u_se< "Balance"
+## >> ((7, 50) lb:r_ing 1 0 1) lb:o_wner 7 lb:h_ash 1 2 3 4 5 6
+## 3 1 1 3 1 3
+l:o_wner := { (places, owners) hs ->
+  after := '+ r_/_2 hs '> t_able places
+  (1 + after m_od t_ally places) s_elect owners
+}
+
+### Comparing
+
+## n c_ounts picks: how many of the picks went to each of the n
+## instances.
+## >> "lb:" u_se< "Balance"
+## >> 3 lb:c_ounts 1 3 3 1 3
+## 2 0 3
+l:c_ounts := { n picks -> '+ r_/_2 (r_ange n) '= t_able picks }

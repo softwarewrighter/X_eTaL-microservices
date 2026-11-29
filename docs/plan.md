@@ -175,7 +175,10 @@ regrouped by what can be built before X_eTaL-FBP delivers.
       `docs/xetal-FBP-asks.md`.
    3. `topology`: libs/Topology, with the order-processing graph of
       pages 6 and 8 as its fixture.
-   4. `balance`: libs/Balance, with page 15 as its fixture.
+   4. `balance`: libs/Balance, with page 15 as its fixture (done
+      2026-11-28: least cost, round robin, smooth weighted round robin,
+      least outstanding, power of two choices on Random's Philox,
+      consistent hashing).
    5. `rollout`: libs/Rollout, with page 13 as its fixture.
    6. `envelope`: libs/Envelope, typed outcomes and the effect guard.
    7. `health`: libs/Health, heartbeats and the five levels.
@@ -206,3 +209,9 @@ regrouped by what can be built before X_eTaL-FBP delivers.
 - 2026-11-24: X_eTaL-FBP is a separate repository worked on elsewhere;
   this one may depend on it, never the reverse (the user).
 - 2026-11-24: commit to `main` and push after every step (the user).
+- 2026-11-27: X_eTaL moved to `ba6406b` and X_eTaL-FBP pinned at
+  `45af750` (the user); pins move only with the user's go-ahead.
+- 2026-11-28: Balance's random draws and hash places come from
+  X_eTaL-libraries' pure Philox sampling (`r:s_amples`,
+  `r:s_ampleKeys`), not `r_oll!`, so a library function stays pure
+  and its seed is an argument.

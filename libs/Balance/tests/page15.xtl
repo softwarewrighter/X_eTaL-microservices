@@ -1,0 +1,27 @@
+#!/usr/bin/env xetal
+# Balance, checked with Check on the research's weighted least-cost
+# balancer (docs/research-figures.md, pages 14 and 15): five instances
+# A to E, C unhealthy; CPU %, queue and latency weighted 25, 35 and 40
+# on the scales 100 %, 20 and 50 ms. Run with "just run-lib Balance page15".
+"lb:" u_se< "Balance"
+"ch:" u_se< "Check"
+# rows A B C D E; columns CPU %, queue, latency ms (C has none: 0)
+m := 5 3 r_eshape 32 4 12  68 14 28  10 0 0  41 2 8  85 19 42
+healthy := 1 1 0 1 1
+active := 8 24 0 6 32
+p := (100 20 50, 25 35 40)
+c := p lb:c_ost m
+c
+"the costs of page 15, to four places" ch:t_est 2460 6390 2015 8810 ch:i_s f_loor 0.5 + 10000 * (healthy > 0) r_eplicate c
+"D chosen" ch:t_est 4 ch:i_s (100 20 50, 25 35 40, healthy) lb:l_eastCost m
+"cheapest first, C left out" ch:t_est 4 1 2 5 ch:i_s (100 20 50, 25 35 40, healthy) lb:r_anked m
+"C would be cheapest if healthy" ch:t_est 3 ch:i_s (100 20 50, 25 35 40, 1 1 1 1 1) lb:l_eastCost m
+"the weights are shares: 5 7 8 is 25 35 40" ch:t_est c ch:i_s (100 20 50, 5 7 8) lb:c_ost m
+"no healthy instance: 0" ch:t_est 0 ch:i_s (100 20 50, 25 35 40, 0 0 0 0 0) lb:l_eastCost m
+"latency alone: D (8 ms)" ch:t_est 4 ch:i_s (100 20 50, 0 0 1, healthy) lb:l_eastCost m
+"CPU alone: A (32 %)" ch:t_est 1 ch:i_s (100 20 50, 1 0 0, healthy) lb:l_eastCost m
+# Least cost on measurements taken once sends every request to D (the
+# herd the research warns of); counting what is sent spreads them.
+"stale measurements: all 20 to D" ch:t_est 0 0 0 20 0 ch:i_s 5 lb:c_ounts 20 r_eshape (100 20 50, 25 35 40, healthy) lb:l_eastCost m
+"least outstanding from page 15's active counts" ch:t_est 4 4 1 4 1 ch:i_s (active, healthy) lb:l_eastOutstanding 5
+"20 more requests level A and D at 17; B (24) gets none" ch:t_est 17 24 0 17 ch:i_s 4 t_ake active + 5 lb:c_ounts (active, healthy) lb:l_eastOutstanding 20

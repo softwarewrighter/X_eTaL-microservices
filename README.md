@@ -45,8 +45,9 @@ New. The plan, the architecture decisions and the roadmap are in
 | Library | Alias | What |
 | ------- | ----- | ---- |
 | [Topology](libs/Topology/) | `tp:` | a service topology as data: dependency cycles, an outage's blast radius, deployment order, orphans, redundant routes, pipeline finish times and the critical path |
+| [Balance](libs/Balance/) | `lb:` | which instance gets the next request: weighted least cost over measurements, round robin, smooth weighted round robin, least outstanding, power of two choices, consistent hashing; how a workload spreads |
 
-Planned: Balance, Rollout, Envelope, Health, then Resilience,
+Planned: Rollout, Envelope, Health, then Resilience,
 Messaging, Sagas, Events, Trace ([`docs/plan.md`](docs/plan.md),
 "Libraries").
 

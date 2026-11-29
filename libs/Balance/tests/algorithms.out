@@ -1,0 +1,19 @@
+ok: round robin skips the unhealthy
+ok: round robin with none healthy
+ok: next after 1 is 3
+ok: next after the last wraps
+ok: next from 0 is the first
+ok: next with none healthy
+ok: smooth 5 1 1: nginx's sequence
+ok: smooth gives each its weight per round
+ok: smooth 3 2: never three in a row
+ok: smooth with weight 0 for the unhealthy
+ok: least outstanding fills the idle first, then takes turns
+ok: least outstanding with none healthy
+ok: two choices: the same seed, the same choices
+ok: two choices: another seed, other choices
+ok: two choices never pick the unhealthy
+26 24 0 24 26
+ok: two choices: within 2 of an even 25
+ok: two choices with one healthy
+ok: two choices start from the active counts

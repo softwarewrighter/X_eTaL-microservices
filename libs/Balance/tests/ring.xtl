@@ -1,0 +1,28 @@
+#!/usr/bin/env xetal
+# Balance's consistent hashing, checked with Check: five instances with
+# 100 virtual nodes each and 10000 keys (sessions, say). When an
+# instance leaves, only its own keys move, each to another instance;
+# when it comes back, the same keys move back. Run with
+# "just run-lib Balance ring".
+"lb:" u_se< "Balance"
+"ch:" u_se< "Check"
+hs := 7 lb:h_ash r_ange 10000
+"a key's place is the same each time" ch:t_est hs ch:i_s 7 lb:h_ash r_ange 10000
+"places lie in 0 to 2^32 - 1" ch:t_est 1 ch:i_s ('& r_/ hs >= 0) & '& r_/ hs < 4294967296
+all := (7, 100) lb:r_ing 1 1 1 1 1
+before := all lb:o_wner hs
+k := 5 lb:c_ounts before
+k
+"each instance owns 15 to 25 % of the keys" ch:t_est 1 ch:i_s '& r_/ (k >= 1500) & k <= 2500
+after := ((7, 100) lb:r_ing 1 1 0 1 1) lb:o_wner hs
+moved := before != after
+"only instance 3's keys move" ch:t_est 0 ch:i_s '+ r_/ moved & before != 3
+"none to instance 3" ch:t_est 0 ch:i_s '+ r_/ after = 3
+"what moves is all of instance 3's share (2015 keys)" ch:t_est (3 s_elect k) ch:i_s '+ r_/ moved
+'+ r_/ moved
+"back again: the same keys come back" ch:t_est before ch:i_s ((7, 100) lb:r_ing 1 1 1 1 1) lb:o_wner hs
+# Hashing modulo the number of instances, by contrast, moves most keys.
+modBefore := 1 + hs m_od 5
+modAfter := (1 + hs m_od 4) s_elect w_here 1 1 0 1 1
+"modulo hashing moves most keys (over 70 %)" ch:t_est 1 ch:i_s 7000 < '+ r_/ modBefore != modAfter
+'+ r_/ modBefore != modAfter

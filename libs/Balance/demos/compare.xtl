@@ -1,0 +1,35 @@
+#!/usr/bin/env xetal
+## The research's five instances (its pages 14 and 15) and 40 requests:
+## where each balancing algorithm sends them. Least cost on one set of
+## measurements sends them all to the cheapest instance (the herd the
+## research warns of); the others spread them, each its own way, and
+## consistent hashing keeps a key with its instance. Run with
+## "just demo Balance compare".
+
+"lb:" u_se< "Balance"
+"t:" u_se< "Strings"
+names := "A" "B" "C" "D" "E"
+# CPU %, queue, latency ms; C is unhealthy (no latency measured)
+m := 5 3 r_eshape 32 4 12  68 14 28  10 0 0  41 2 8  85 19 42
+healthy := 1 1 0 1 1
+active := 8 24 0 6 32
+p := (100 20 50, 25 35 40)
+
+# Each instance's cost (lower is better) and the cheapest first.
+p lb:c_ost m
+" " t:j_oin ((100 20 50, 25 35 40, healthy) lb:r_anked m) s_elect names
+
+## u:r_ow (name, picks): an algorithm's name and how many of the 40
+## requests each instance gets, one line.
+u:r_ow := { (name, picks) -> (22 t:p_adRight name) c_at " " t:j_oin '{ c -> 4 t:p_adLeft f_ormat c } m_ap 5 lb:c_ounts picks }
+n := 40
+(22 t:p_adRight " ") c_at " " t:j_oin '{ c -> 4 t:p_adLeft d_isclose c } m_ap names
+u:r_ow ("least cost, stale", n r_eshape (100 20 50, 25 35 40, healthy) lb:l_eastCost m)
+u:r_ow ("round robin", healthy lb:r_oundRobin n)
+u:r_ow ("smooth 3 1 0 3 1", 3 1 0 3 1 lb:s_mooth n)
+u:r_ow ("least outstanding", (active, healthy) lb:l_eastOutstanding n)
+u:r_ow ("two choices, seed 1", (1, active, healthy) lb:t_woChoices n)
+u:r_ow ("hashing 40 keys", ((1, 100) lb:r_ing healthy) lb:o_wner 1 lb:h_ash r_ange n)
+
+# The first ten requests of smooth weighted round robin, by name.
+" " t:j_oin (3 1 0 3 1 lb:s_mooth 10) s_elect names

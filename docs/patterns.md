@@ -47,6 +47,7 @@ optional), adjusted where noted.
 | Service registry | R | P1 | a table of instances: service, version, health, load, locality, capacity | Balance | 1 | planned |
 | Client-side discovery | R | P1 | the caller evaluates the routing policy over the registry | Balance, Rollout | 1 | planned |
 | Server-side discovery | R | P1 | a router (the gateway) evaluates the same policy | Balance, Rollout | 1 | planned |
+| Load balancing (the research's addition) | O | P1 | the instance chosen over the instance table and a health mask: weighted least cost, round robin, smooth weighted round robin, least outstanding, power of two choices, consistent hashing | Balance | 1 | covered |
 | Self registration | R | P1 | an instance adds its row; a registration step of the registry state | Balance | 2 | planned |
 | Third-party registration | R | P2 | a supervisor adds and removes rows from health observations | Health | 2 | planned |
 
@@ -194,7 +195,7 @@ microservices' requirements of each are visible
 
 | Group | Rows | Covered | Planned | FBP | Later |
 | ----- | ---- | ------- | ------- | --- | ----- |
-| Richardson (with additions) | 64 | 0 | 46 | 2 | 16 |
+| Richardson (with additions) | 65 | 1 | 46 | 2 | 16 |
 | Progressive deployment | 8 | 0 | 8 | 0 | 0 |
 | Enterprise Integration Patterns | 6 | 0 | 4 | 2 | 0 |
 | Morrison's FBP | 10 | 0 | 0 | 10 | 0 |

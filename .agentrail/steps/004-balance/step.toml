@@ -1,6 +1,6 @@
 number = 4
 slug = "balance"
-status = "pending"
+status = "in-progress"
 description = "libs/Balance (alias lb:): instance selection over an instance table (matrix o..."
 role = "production"
 context_files = []

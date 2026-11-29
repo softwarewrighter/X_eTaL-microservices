@@ -24,13 +24,13 @@ of such a graph; degrees, distances and components are Graphs' own
 
 | Function | Type | What |
 | -------- | ---- | ---- |
-| `tp:c_ycles m` | `(Num a, Num b, Truthy b) => a -> b` | 1 for each service on a dependency cycle |
+| `tp:c_ycles m` | `Num a => a -> Int` | 1 for each service on a dependency cycle |
 | `tp:a_cyclic? m` | `(Num a, Truthy b) => a -> b` | 1 when no service is on a cycle |
-| `m tp:u_pstream s` | `(Num a, Num b, Truthy b) => a -> Int -> b` | 1 for each service that depends on `s`, by one or more edges |
-| `m tp:d_ownstream s` | `(Num a, Num b, Truthy b) => a -> Int -> b` | 1 for each service `s` depends on, by one or more edges |
-| `m tp:b_last s` | `(Num a, Num b, Truthy b) => a -> Int -> b` | the blast radius of `s` failing: `s` and every service on a path through it |
+| `m tp:u_pstream s` | `Num a => a -> Int -> Int` | 1 for each service that depends on `s`, by one or more edges |
+| `m tp:d_ownstream s` | `Num a => a -> Int -> Int` | 1 for each service `s` depends on, by one or more edges |
+| `m tp:b_last s` | `Num a => a -> Int -> Int` | the blast radius of `s` failing: `s` and every service on a path through it |
 | `tp:l_evels m` | `Num a => a -> a` | each service's deployment level: 0 for one that depends on nothing, else one above the highest it depends on; a panic on a cycle, naming its services |
-| `m tp:o_rphans entries` | `(Num a, Num b, Truthy b) => a -> Int -> b` | 1 for each service that is not an entry and that no entry reaches |
+| `m tp:o_rphans entries` | `Num a => a -> Int -> Int` | 1 for each service that is not an entry and that no entry reaches |
 | `tp:p_aths m` | `Num a => a -> a` | item `i j` is the number of routes from `i` to `j` (acyclic topologies) |
 | `m tp:f_inish lat` | `Num a => a -> a -> a` | when each service of a pipeline finishes: it starts when the last service feeding it has finished and takes its latency `lat` (acyclic) |
 | `m tp:c_ritical lat` | `Num a => a -> a -> Int` | the critical path, entry first: the services whose latencies make up the last finish time |

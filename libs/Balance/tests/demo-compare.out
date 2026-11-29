@@ -1,0 +1,10 @@
+0.246 0.639 0.025 0.2015 0.881
+D A B E
+                         A    B    C    D    E
+least cost, stale        0    0    0   40    0
+round robin             10   10    0   10   10
+smooth 3 1 0 3 1        15    5    0   15    5
+least outstanding       18    2    0   20    0
+two choices, seed 1     16    5    0   19    0
+hashing 40 keys         11   10    0    8   11
+A D B A D E A D A D

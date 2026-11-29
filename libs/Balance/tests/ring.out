@@ -1,0 +1,11 @@
+ok: a key's place is the same each time
+ok: places lie in 0 to 2^32 - 1
+2057 1626 2015 2085 2217
+ok: each instance owns 15 to 25 % of the keys
+ok: only instance 3's keys move
+ok: none to instance 3
+ok: what moves is all of instance 3's share (2015 keys)
+2015
+ok: back again: the same keys come back
+ok: modulo hashing moves most keys (over 70 %)
+8039

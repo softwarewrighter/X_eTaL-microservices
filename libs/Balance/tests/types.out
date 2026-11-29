@@ -1,0 +1,12 @@
+l:c_ost : (Num a, Num b) => (a, b) -> a -> Float
+l:r_anked : (Num a, Num b, Num c) => (a, b, c) -> a -> Int
+l:l_eastCost : (Num a, Num b, Num c) => (a, b, c) -> a -> Int
+l:n_ext : Num a => a -> Int -> Int
+l:r_oundRobin : Num a => a -> Int -> Int
+l:s_mooth : (Num a, Truthy a) => a -> Int -> Int
+l:l_eastOutstanding : (Num a, Truthy a, Num b) => (a, b) -> Int -> Int
+l:t_woChoices : (Num a, Truthy a, Num b) => (Int, a, b) -> Int -> Int
+l:h_ash : Int -> Int -> Int
+l:r_ing : Num a => (Int, Int) -> a -> (Int, Int)
+l:o_wner : Ord a => (a, b) -> a -> b
+l:c_ounts : Int -> Int -> Int

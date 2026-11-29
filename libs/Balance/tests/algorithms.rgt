@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run algorithms.xtl"
+exit_code = 0
