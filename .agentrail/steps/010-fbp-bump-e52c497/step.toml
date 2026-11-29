@@ -1,0 +1,9 @@
+number = 10
+slug = "fbp-bump-e52c497"
+status = "completed"
+description = "Move the X_eTaL-FBP pin to e52c497 (the user asked, after FBP's own pin move ..."
+role = "production"
+context_files = []
+created_at = "2026-11-29T19:32:22"
+completed_at = "2026-11-29T19:32:28"
+commits = ["f4c0b3699779d52d66b87e2e7166496307ee2c58"]

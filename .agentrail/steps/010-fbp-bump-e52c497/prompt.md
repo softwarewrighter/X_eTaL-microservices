@@ -1,0 +1,1 @@
+Move the X_eTaL-FBP pin to e52c497 (the user asked, after FBP's own pin move and its ask X2).

@@ -13,6 +13,7 @@ X_eTaL-libraries or X_eTaL-FBP pin.
 
 ## 2026-11-29
 
+- `chore` Step 10 (fbp-bump-e52c497) added and closed against the pin move f4c0b36; the cursor stays where it was.
 - `pin` X_eTaL-FBP moved from 45af750 to e52c497 (the user; FBP now pins X_eTaL bcdd353, the same as here, and its Packets library uses `w_ithout` and `e_nlist` for its ask X2): `scripts/gate.sh --full` passes, every baseline (Balance, Rollout, Topology) and the 68 doc examples unchanged.
 - `fix` ask L2 landed: X_eTaL bcdd353 pads empty text, so Strings' `p_adRight ""` works; Balance's demo drops its one-space workaround (output unchanged). `scripts/xetal.sh`, `xetal-libraries.sh` and `xetal-fbp.sh`: when a pinned commit is missing after fetching, also fetch the sibling checkout's `origin/*` (a clone made from `../X_eTaL` whose `main` is behind GitHub could not find `bcdd353`)
 - `chore` saga step rollout complete
