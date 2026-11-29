@@ -11,6 +11,10 @@ reordering, `release` milestone release, `chore` agentrail bookkeeping
 (step complete, saga archive), `pin` a move of the X_eTaL,
 X_eTaL-libraries or X_eTaL-FBP pin.
 
+## 2026-11-29
+
+- `pin` X_eTaL moved from ba6406b to bcdd353 (X_eTaL main 2026-11-29: adds the built-ins w_ithout and e_nlist, pads empty text with spaces under t_ake and r_eshape, a help line on error[empty]); X_eTaL-libraries (c7e812e) and X_eTaL-FBP (45af750) unchanged. Every baseline re-run unchanged (Balance 5, Topology 4, types included), 44 doc examples, the gate passes. Plan M1 and Settled note the move.
+
 ## 2026-11-28
 
 - `lib` Balance (`lb:`), new (step balance): an instance table (measurements, one row per instance) and a health mask; `c_ost`, `r_anked` and `l_eastCost` (weighted least cost on fixed scales), `n_ext` and `r_oundRobin`, `s_mooth` (nginx's smooth weighted round robin), `l_eastOutstanding`, `t_woChoices` (the power of two choices, seeded, on X_eTaL-libraries' Random Philox), `h_ash`, `r_ing` and `o_wner` (consistent hashing with virtual nodes), `c_ounts`; 0 when no instance is healthy. `tests/page15.xtl`: 11 checks on the research's page 15 (costs A 0.246, B 0.639, D 0.2015, E 0.881, C excluded, D chosen; least cost on stale measurements sends all 20 requests to D; least outstanding from its active counts); `tests/algorithms.xtl`: 18 checks (nginx's 5 1 1 sequence, unhealthy skipped, two choices repeatable per seed and within 2 of even); `tests/ring.xtl`: 8 checks (10000 keys over five instances: only and all of a leaving instance's 2015 keys move, and come back; modulo hashing would move 8039); `demos/compare.xtl` (40 requests by each algorithm); 24 doc examples; types pinned; README and reference page. Baselines created and reviewed. `docs/patterns.md`: load balancing covered (the first covered row). Ask L2 filed with X_eTaL-libraries (Strings' `p_adRight` on an empty text stops; the demo pads a space). Topology's reference page: the types the X_eTaL pin move changed

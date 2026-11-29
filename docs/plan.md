@@ -64,7 +64,9 @@ X_eTaL-libraries pins (`8c49bd8`): Graphs and Check pass the gate there,
 and the only change here was simpler inferred types (X_eTaL's T10).
 X_eTaL-FBP first pinned at `45af750` on 2026-11-27 (it pins X_eTaL
 `04c4c84`; Connections' test and demo outputs are the same at
-`ba6406b`).
+`ba6406b`). X_eTaL moved to `bcdd353` on 2026-11-29 (the user asked
+for the dependent repositories' pins to move): every baseline and doc
+example the same; X_eTaL-FBP stays at `45af750`.
 
 **M2. The four planes.** Specification (contracts, topology, policies,
 deployment), control (discovery, routing, deployment, health), data
@@ -211,6 +213,8 @@ regrouped by what can be built before X_eTaL-FBP delivers.
 - 2026-11-24: commit to `main` and push after every step (the user).
 - 2026-11-27: X_eTaL moved to `ba6406b` and X_eTaL-FBP pinned at
   `45af750` (the user); pins move only with the user's go-ahead.
+- 2026-11-29: X_eTaL moved to `bcdd353` (the user, for every repository
+  depending on X_eTaL); X_eTaL-FBP left at `45af750`.
 - 2026-11-28: Balance's random draws and hash places come from
   X_eTaL-libraries' pure Philox sampling (`r:s_amples`,
   `r:s_ampleKeys`), not `r_oll!`, so a library function stays pure
