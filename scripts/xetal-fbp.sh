@@ -33,6 +33,10 @@ if [ ! -d "$clone/.git" ]; then
 fi
 if ! git -C "$clone" cat-file -e "$commit^{commit}" 2>/dev/null; then
     git -C "$clone" fetch --quiet origin
+    # A clone made from a sibling checkout whose main is behind its own
+    # origin: the commit may be only on the sibling's origin/main.
+    git -C "$clone" cat-file -e "$commit^{commit}" 2>/dev/null \
+        || git -C "$clone" fetch --quiet origin 'refs/remotes/origin/*:refs/remotes/sibling/*' 2>/dev/null || true
 fi
 if [ "$(git -C "$clone" rev-parse HEAD)" != "$commit" ]; then
     git -C "$clone" checkout --quiet --detach "$commit"
