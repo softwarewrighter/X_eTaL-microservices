@@ -1,0 +1,39 @@
+good, 0.8 %
+  window  1:   100 requests   0 errors ->   1 % running
+  window  2:   100 requests   0 errors ->   5 % running
+  window  3:   500 requests   4 errors ->   5 % running
+  window  4:   500 requests   4 errors ->  20 % running
+  window  5:  2000 requests  16 errors ->  20 % running
+  window  6:  2000 requests  16 errors ->  50 % running
+  window  7:  5000 requests  40 errors ->  50 % running
+  window  8:  5000 requests  40 errors -> 100 % running
+  window  9: 10000 requests  80 errors -> 100 % running
+  window 10: 10000 requests  80 errors -> 100 % promoted
+  window 11: 10000 requests  80 errors -> 100 % promoted
+  window 12: 10000 requests  80 errors -> 100 % promoted
+mediocre, 1.5 %
+  window  1:   100 requests   1 errors ->   1 % running
+  window  2:   100 requests   1 errors ->   1 % running
+  window  3:   100 requests   1 errors ->   1 % running
+  window  4:   100 requests   1 errors ->   1 % running
+  window  5:   100 requests   1 errors ->   1 % running
+  window  6:   100 requests   1 errors ->   1 % running
+  window  7:   100 requests   1 errors ->   1 % running
+  window  8:   100 requests   1 errors ->   1 % running
+  window  9:   100 requests   1 errors ->   1 % running
+  window 10:   100 requests   1 errors ->   1 % running
+  window 11:   100 requests   1 errors ->   1 % running
+  window 12:   100 requests   1 errors ->   1 % running
+regresses at 20 %: 0.5 % then 3 %
+  window  1:   100 requests   0 errors ->   1 % running
+  window  2:   100 requests   0 errors ->   5 % running
+  window  3:   500 requests   2 errors ->   5 % running
+  window  4:   500 requests   2 errors ->  20 % running
+  window  5:  2000 requests  60 errors ->   0 % rolled back
+  window  6:     0 requests   0 errors ->   0 % rolled back
+  window  7:     0 requests   0 errors ->   0 % rolled back
+  window  8:     0 requests   0 errors ->   0 % rolled back
+  window  9:     0 requests   0 errors ->   0 % rolled back
+  window 10:     0 requests   0 errors ->   0 % rolled back
+  window 11:     0 requests   0 errors ->   0 % rolled back
+  window 12:     0 requests   0 errors ->   0 % rolled back

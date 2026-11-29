@@ -1,0 +1,21 @@
+ok: a canary starts at its first weight
+ok: 20 % errors in 50 requests: too few to decide
+ok: what was seen is kept
+ok: with the next 50, 10 in 100 is above 2 %
+ok: a rollback is final: clean windows do not undo it
+ 1   1 1
+ 2   5 1
+ 3   5 1
+ 4  20 1
+ 5  20 1
+ 6  50 1
+ 7  50 1
+ 8 100 1
+ 9 100 1
+10 100 3
+ok: clean windows: two per step, then promoted
+ok: promoted only after the last step's two good windows
+ok: the hysteresis band holds the weight
+ok: good windows must be in a row
+ok: a bad burst at the next step rolls back
+ok: blue/green: one step to 100 %

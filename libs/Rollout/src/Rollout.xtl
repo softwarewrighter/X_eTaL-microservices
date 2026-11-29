@@ -1,0 +1,191 @@
+## Rollout: which version of a service a transaction goes to, and when
+## to move on or roll back -- traffic split by weights, stable A/B
+## cohorts by a hash of a key, shadow execution, canary schedules and
+## blue/green switches, and the rollback decision P' = f(P, M, H) as a
+## pure step with a minimum sample, a threshold and hysteresis.
+## Import it with an alias of your choice: "ro:" u_se< "Rollout".
+## Put libs/Rollout/src on XETAL_PATH ("just path"); the reference is libs/Rollout/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## Versions are numbered 1 to v (1 the stable one). Version selection
+## comes before instance selection (Balance picks the instance of the
+## version chosen here). Withdrawing a version's traffic never undoes
+## what it already did: a rollback here is a deployment rollback only.
+
+"lb:" u_se< "Balance"
+
+### Modes and states
+
+## A split: each transaction goes to one version, by the weights (A/B,
+## canary, blue/green).
+l:Split := 1
+
+## Shadow: every transaction goes to version 1, which answers; a share
+## of them also runs on the candidate beside it, its answer compared,
+## never returned.
+l:Shadow := 2
+
+## A rollout in progress: the candidate gets its schedule's current
+## weight.
+l:Running := 1
+
+## Rolled back: the candidate gets nothing, until a new rollout starts.
+l:RolledBack := 2
+
+## Promoted: the schedule is done, the candidate gets everything.
+l:Promoted := 3
+
+### Splitting traffic
+
+## weights s_plit n: n transactions shared out by the weights, as whole
+## numbers that add up to n (the largest remainders round up, the lower
+## version first on a tie).
+## >> "ro:" u_se< "Rollout"
+## >> 80 20 ro:s_plit 1000
+## 800 200
+l:s_plit := { weights n ->
+  exact := (f_loat n * weights) / f_loat '+ r_/ weights
+  down := f_loor exact
+  k := n - '+ r_/ down
+  up := k t_ake g_rade n_eg exact - f_loat down
+  down + (r_ange t_ally weights) m_ember? up
+}
+
+## (mode, weights) e_xecutions n: (runs, answers), how many of n
+## transactions each version runs and how many of the answers returned
+## come from each. Under ro:Split both are the split; under ro:Shadow
+## version 1 runs and answers all n, and the others run their share
+## besides.
+## >> "ro:" u_se< "Rollout"
+## >> (ro:Shadow, 80 20) ro:e_xecutions 1000
+## (1000 200, 1000 0)
+l:e_xecutions := { (mode, weights) n ->
+  s := weights l:s_plit n
+  mode = l:Split ? (s, s)
+  first := 0 + 1 = r_ange t_ally weights
+  ((n * first) + s * n_ot first, n * first)
+}
+
+## weights r_oute k: the versions k transactions go to, in turn, each
+## version its weight's share, spread out (Balance's smooth weighted
+## round robin).
+## >> "ro:" u_se< "Rollout"
+## >> 80 20 ro:r_oute 10
+## 1 1 2 1 1 1 1 2 1 1
+l:r_oute := { weights k -> weights lb:s_mooth k }
+
+## (seed, weights) c_ohort keys: each key's version, the same every
+## time (a user stays in one A/B cohort): the key's place on Balance's
+## hash ring taken as a share of the whole, against the weights'
+## running shares. Raising the candidate's weight (the last) only moves
+## keys to it, never back.
+## >> "ro:" u_se< "Rollout"
+## >> 2 ro:c_ount (1, 50 50) ro:c_ohort r_ange 1000
+## 518 482
+l:c_ohort := { (seed, weights) keys ->
+  place := (f_loat seed lb:h_ash keys) / 4294967296.0
+  edge := ('+ s_\ f_loat weights) / f_loat '+ r_/ weights
+  1 + '+ r_/_2 place '>= t_able edge
+}
+
+## v c_ount versions: how many transactions went to each of v versions.
+## >> "ro:" u_se< "Rollout"
+## >> 2 ro:c_ount 1 1 2 1
+## 3 1
+l:c_ount := { v versions -> v lb:c_ounts versions }
+
+### Canary and blue/green policies
+
+## n_ew schedule: a rollout, a policy (schedule, step, state): the
+## candidate's weights in percent, step by step (1 5 20 50 100 a canary;
+## 100 alone blue/green), at step 1, running.
+## >> "ro:" u_se< "Rollout"
+## >> ro:n_ew 5 20 100
+## (5 20 100, 1, 1)
+l:n_ew := { schedule -> (schedule, 1, l:Running) }
+
+## w_eight p: the candidate's weight in percent under policy p: its
+## schedule's current weight while running, 0 rolled back, 100 promoted.
+## >> "ro:" u_se< "Rollout"
+## >> ro:w_eight ro:n_ew 5 20 100
+## 5
+l:w_eight := { (sched, step, state) ->
+  state = l:RolledBack ? 0
+  state = l:Promoted ? 100
+  step s_elect sched
+}
+
+## w_eights p: the weights of the stable version and the candidate.
+## >> "ro:" u_se< "Rollout"
+## >> ro:w_eights ro:n_ew 20 100
+## 80 20
+l:w_eights := { p -> w := l:w_eight p; (100 - w) c_at w }
+
+## s_tate p: ro:Running, ro:RolledBack or ro:Promoted.
+## >> "ro:" u_se< "Rollout"
+## >> ro:s_tate ro:n_ew 5 20 100
+## 1
+l:s_tate := { (_, _, state) -> state }
+
+### The rollback decision
+
+## No observations yet at a step: requests, errors, good windows.
+h:f_resh := 0 0 0
+
+## (c, p, h) d_ecide m: (p', h'), the rollback decision P' = f(P, M, H)
+## for one observation window. c is the configuration (minimum sample,
+## roll back above, advance below, good windows to advance), p the
+## policy, h what has been seen at the current step (requests, errors,
+## good windows in a row) and m the window's candidate requests and
+## errors. While fewer than the minimum sample have been seen at a step
+## nothing is decided. Then the step's error rate so far rolls back
+## above the threshold; below the lower one the window is good, and
+## enough good windows in a row move to the next step (or promote);
+## between the two (the hysteresis band) the count of good windows
+## starts again. A rollback is final: only a new rollout restarts, so
+## the policy never oscillates.
+## >> "ro:" u_se< "Rollout"
+## >> ((100, 0.02, 0.01, 2), ro:n_ew 20 100, 0 0 0) ro:d_ecide 200 5
+## ((20 100, 1, 2), 200 5 0)
+l:d_ecide := { (c, p, h) m ->
+  (minimum, above, below, need) := c
+  (sched, step, state) := p
+  state != l:Running ? (p, h)
+  seen := (2 t_ake h) + m
+  seen1 := f_irst seen
+  seen1 < minimum ? (p, seen c_at 3 s_elect h)
+  rate := (2 s_elect f_loat seen) / f_loat seen1
+  rate > above ? ((sched, step, l:RolledBack), seen c_at 0)
+  good := (3 s_elect h) + rate < below
+  good < need ? (p, seen c_at good)
+  step = t_ally sched ? ((sched, step, l:Promoted), h:f_resh)
+  ((sched, step + 1, l:Running), h:f_resh)
+}
+
+## (c, p) r_un windows: (p', table), the policy p through the windows
+## (a matrix, one row of candidate requests and errors per window), one
+## decision each. The table has a row per window: window, the
+## candidate's weight in percent and the state after it.
+## >> "ro:" u_se< "Rollout"
+## >> ((100, 0.02, 0.01, 1), ro:n_ew 5 50 100) ro:t_imeline 3 2 r_eshape 100 0  100 0  100 0
+## 1  50 1
+## 2 100 1
+## 3 100 3
+l:r_un := { (c, p) windows ->
+  n := t_ally windows
+  (p2, _, rows) := n '{ (q, h, rows) ->
+    i := 1 + t_ally rows
+    (q2, h2) := (c, q, h) l:d_ecide i s_elect windows
+    (q2, h2, rows c_at 1 3 r_eshape i c_at (l:w_eight q2) c_at l:s_tate q2)
+  } p_ower (p, h:f_resh, 0 3 r_eshape 0)
+  (p2, rows)
+}
+
+## (c, p) t_imeline windows: the table of ro:r_un alone: window, weight,
+## state (here a clean first window moves to 100 %, and 9 errors in 100
+## at 100 % roll back).
+## >> "ro:" u_se< "Rollout"
+## >> ((100, 0.02, 0.01, 1), ro:n_ew 5 100) ro:t_imeline 2 2 r_eshape 100 0  100 9
+## 1 100 1
+## 2   0 2
+l:t_imeline := { (c, p) windows -> (_, rows) := (c, p) l:r_un windows; rows }

@@ -181,7 +181,10 @@ regrouped by what can be built before X_eTaL-FBP delivers.
       2026-11-28: least cost, round robin, smooth weighted round robin,
       least outstanding, power of two choices on Random's Philox,
       consistent hashing).
-   5. `rollout`: libs/Rollout, with page 13 as its fixture.
+   5. `rollout`: libs/Rollout, with page 13 as its fixture (done
+      2026-11-29: split, shadow, cohorts, canary and blue/green
+      policies, the decision with a minimum sample, a threshold,
+      hysteresis and a final rollback).
    6. `envelope`: libs/Envelope, typed outcomes and the effect guard.
    7. `health`: libs/Health, heartbeats and the five levels.
    8. `poc`: `demos/service-deployment`, the research's first proof of

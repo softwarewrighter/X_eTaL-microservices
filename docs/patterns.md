@@ -152,14 +152,14 @@ optional), adjusted where noted.
 
 | Pattern | Src | Pri | X_eTaL mapping | Coverage | Saga | Status |
 | ------- | --- | --- | -------------- | -------- | ---- | ------ |
-| A/B testing | O | P1 | stable cohorts by a hash of a key; outcomes compared per cohort | Rollout | 1 | planned |
-| Canary deployment | O | P1 | a schedule of candidate weights, advanced by the metrics | Rollout | 1 | planned |
-| Blue/green | O | P1 | the whole weight moved at once, the old kept ready | Rollout | 1 | planned |
-| Shadow execution | O | P1 | the candidate runs beside; its answer compared, never returned | Rollout | 1 | planned |
+| A/B testing | O | P1 | stable cohorts by a hash of a key; outcomes compared per cohort | Rollout | 1 | covered |
+| Canary deployment | O | P1 | a schedule of candidate weights, advanced by the metrics | Rollout | 1 | covered |
+| Blue/green | O | P1 | the whole weight moved at once, the old kept ready | Rollout | 1 | covered |
+| Shadow execution | O | P1 | the candidate runs beside; its answer compared, never returned | Rollout | 1 | covered |
 | Fallback | O | P1 | a compatible alternative after a failure outcome | Resilience | 2 | planned |
-| Dynamic rollback | O | P2 | P' = f(P, M, H), with a minimum sample and hysteresis | Rollout | 1 | planned |
+| Dynamic rollback | O | P2 | P' = f(P, M, H), with a minimum sample and hysteresis | Rollout | 1 | covered |
 | Rolling update | O | P2 | instances replaced a few at a time | Balance, Rollout | 2 | planned |
-| Version routing | O | P1 | version chosen first, instance second | Rollout, Balance | 1 | planned |
+| Version routing | O | P1 | version chosen first, instance second | Rollout, Balance | 1 | covered |
 
 ## Enterprise Integration Patterns
 
@@ -196,6 +196,6 @@ microservices' requirements of each are visible
 | Group | Rows | Covered | Planned | FBP | Later |
 | ----- | ---- | ------- | ------- | --- | ----- |
 | Richardson (with additions) | 65 | 1 | 46 | 2 | 16 |
-| Progressive deployment | 8 | 0 | 8 | 0 | 0 |
+| Progressive deployment | 8 | 6 | 2 | 0 | 0 |
 | Enterprise Integration Patterns | 6 | 0 | 4 | 2 | 0 |
 | Morrison's FBP | 10 | 0 | 0 | 10 | 0 |

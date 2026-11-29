@@ -1,0 +1,17 @@
+l:Split : Int
+l:Shadow : Int
+l:Running : Int
+l:RolledBack : Int
+l:Promoted : Int
+l:s_plit : Int -> Int -> Int
+l:e_xecutions : (Int, Int) -> Int -> (Int, Int)
+l:r_oute : (Num a, Truthy a) => a -> Int -> Int
+l:c_ohort : Num a => (Int, a) -> Int -> Int
+l:c_ount : Int -> Int -> Int
+l:n_ew : (Any a, Num b) => a -> (a, b, Int)
+l:w_eight : Num a => (a, Int, Int) -> a
+l:w_eights : Num a => (a, Int, Int) -> a
+l:s_tate : (Any a, Any b, Any c) => (a, b, c) -> c
+l:d_ecide : ((Int, Float, Float, Int), (a, Int, Int), Int) -> Int -> ((a, Int, Int), Int)
+l:r_un : ((Int, Float, Float, Int), (Int, Int, Int)) -> Int -> ((Int, Int, Int), Int)
+l:t_imeline : ((Int, Float, Float, Int), (Int, Int, Int)) -> Int -> Int

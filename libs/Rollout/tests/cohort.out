@@ -1,0 +1,13 @@
+ok: a user's cohort is the same every time
+4987 5013
+ok: 50 50: each cohort within 2 % of half
+ok: another seed, other cohorts
+ok: 5 %: about 500 users on the candidate
+ok: 5 % to 20 %: no user goes back to stable
+ok: 0 %: nobody on the candidate
+ok: 100 %: everybody
+ok: three versions
+ok: routing: 80 20 over 100 transactions
+ok: routing never sends two candidate transactions in a row at 20 %
+ok: a split always adds up
+ok: largest remainders: 1 1 1 of 7 is 3 2 2

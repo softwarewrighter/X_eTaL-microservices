@@ -1,0 +1,13 @@
+ok: 80 % stable, 20 % candidate
+ok: stable 800 tx/s, candidate 200 tx/s
+ok: estimated candidate errors/sec 1.60
+ok: canary: total executions 1000/s
+ok: canary: both versions answer
+ok: shadow: total executions 1200/s
+ok: shadow: the candidate runs 200 beside
+ok: shadow: only stable answers
+ok: 0.8 %: healthy, still running
+ok: 0.8 %: the weight holds at 20 % for now
+ok: 2.5 %: rolled back
+ok: rolled back: the candidate gets nothing
+ok: exactly 2 %: not above, so not rolled back

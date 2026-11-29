@@ -1,0 +1,29 @@
+#!/usr/bin/env xetal
+# Rollout, checked with Check on the research's progressive deployment
+# simulator (docs/research-figures.md, pages 12 and 13): 1000
+# transactions a second, 20 % to the candidate, a candidate error rate
+# of 0.8 %, rolled back above 2 %. Run with "just run-lib Rollout page13".
+"ro:" u_se< "Rollout"
+"ch:" u_se< "Check"
+p := ro:n_ew 20 100
+w := ro:w_eights p
+"80 % stable, 20 % candidate" ch:t_est 80 20 ch:i_s w
+"stable 800 tx/s, candidate 200 tx/s" ch:t_est 800 200 ch:i_s w ro:s_plit 1000
+"estimated candidate errors/sec 1.60" ch:t_est 1.6 ch:i_s 0.008 * f_loat 2 s_elect w ro:s_plit 1000
+(runs, answers) := (ro:Split, w) ro:e_xecutions 1000
+"canary: total executions 1000/s" ch:t_est 1000 ch:i_s '+ r_/ runs
+"canary: both versions answer" ch:t_est 800 200 ch:i_s answers
+(sruns, sanswers) := (ro:Shadow, w) ro:e_xecutions 1000
+"shadow: total executions 1200/s" ch:t_est 1200 ch:i_s '+ r_/ sruns
+"shadow: the candidate runs 200 beside" ch:t_est 1000 200 ch:i_s sruns
+"shadow: only stable answers" ch:t_est 1000 0 ch:i_s sanswers
+# Ten seconds of the candidate's 200 tx/s at 0.8 %: 2000 requests, 16 errors.
+c := (100, 0.02, 0.01, 3)
+(p1, h1) := (c, p, 0 0 0) ro:d_ecide 2000 16
+"0.8 %: healthy, still running" ch:t_est ro:Running ch:i_s ro:s_tate p1
+"0.8 %: the weight holds at 20 % for now" ch:t_est 20 ch:i_s ro:w_eight p1
+(p2, h2) := (c, p, 0 0 0) ro:d_ecide 2000 50
+"2.5 %: rolled back" ch:t_est ro:RolledBack ch:i_s ro:s_tate p2
+"rolled back: the candidate gets nothing" ch:t_est 100 0 ch:i_s ro:w_eights p2
+(p3, h3) := (c, p, 0 0 0) ro:d_ecide 2000 40
+"exactly 2 %: not above, so not rolled back" ch:t_est ro:Running ch:i_s ro:s_tate p3

@@ -1,0 +1,25 @@
+#!/usr/bin/env xetal
+# Rollout's A/B cohorts and routing, checked with Check: 10000 users
+# (keys) stay in their cohort, cohorts follow the weights, and raising a
+# canary's weight only moves users to the candidate. Run with
+# "just run-lib Rollout cohort".
+"ro:" u_se< "Rollout"
+"ch:" u_se< "Check"
+users := r_ange 10000
+ab := (1, 50 50) ro:c_ohort users
+"a user's cohort is the same every time" ch:t_est ab ch:i_s (1, 50 50) ro:c_ohort users
+k := 2 ro:c_ount ab
+k
+"50 50: each cohort within 2 % of half" ch:t_est 1 ch:i_s '& r_/ 200 >= a_bs k - 5000
+"another seed, other cohorts" ch:t_est 1 ch:i_s 1000 < '+ r_/ ab != (2, 50 50) ro:c_ohort users
+v5 := (1, 95 5) ro:c_ohort users
+v20 := (1, 80 20) ro:c_ohort users
+"5 %: about 500 users on the candidate" ch:t_est 1 ch:i_s 100 >= a_bs 500 - 2 s_elect 2 ro:c_ount v5
+"5 % to 20 %: no user goes back to stable" ch:t_est 0 ch:i_s '+ r_/ (v5 = 2) & v20 = 1
+"0 %: nobody on the candidate" ch:t_est 10000 0 ch:i_s 2 ro:c_ount (1, 100 0) ro:c_ohort users
+"100 %: everybody" ch:t_est 0 10000 ch:i_s 2 ro:c_ount (1, 0 100) ro:c_ohort users
+"three versions" ch:t_est 3 ch:i_s t_ally 3 ro:c_ount (1, 1 1 1) ro:c_ohort users
+"routing: 80 20 over 100 transactions" ch:t_est 80 20 ch:i_s 2 ro:c_ount 80 20 ro:r_oute 100
+"routing never sends two candidate transactions in a row at 20 %" ch:t_est 0 ch:i_s '+ r_/ 2 '& n_wise 2 = 80 20 ro:r_oute 100
+"a split always adds up" ch:t_est 7 ch:i_s '+ r_/ 1 1 1 ro:s_plit 7
+"largest remainders: 1 1 1 of 7 is 3 2 2" ch:t_est 3 2 2 ch:i_s 1 1 1 ro:s_plit 7

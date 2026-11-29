@@ -1,0 +1,40 @@
+#!/usr/bin/env xetal
+## A canary rollout at the research's 1000 transactions a second (its
+## pages 12 and 13), in windows of 10 seconds, for three candidates: a
+## good one (0.8 % errors), a mediocre one (1.5 %, in the hysteresis
+## band, so it is held where it is) and one that regresses to 3 % once
+## it carries real traffic. Run with "just demo Rollout canary".
+
+"ro:" u_se< "Rollout"
+"t:" u_se< "Strings"
+# at least 100 requests, roll back above 2 %, good below 1 %, 2 good windows to advance
+c := (100, 0.02, 0.01, 2)
+schedule := 1 5 20 50 100
+per := 10000
+
+## u:w_indows rates: the candidate's (requests, errors) for each window,
+## one rate per window, at the weight its policy gives it then: the
+## rollout and the traffic it sees go together, so the windows are made
+## one at a time.
+u:w_indows := { rates ->
+  n := t_ally rates
+  (_, _, rows) := n '{ (p, h, rows) ->
+    i := 1 + t_ally rows
+    req := 2 s_elect (ro:w_eights p) ro:s_plit per
+    err := f_loor (i s_elect rates) * f_loat req
+    (p2, h2) := (c, p, h) ro:d_ecide req c_at err
+    (p2, h2, rows c_at 1 5 r_eshape i c_at req c_at err c_at (ro:w_eight p2) c_at ro:s_tate p2)
+  } p_ower (ro:n_ew schedule, 0 0 0, 0 5 r_eshape 0)
+  rows
+}
+
+## u:s_how (name, rates): a candidate's rollout, a line per window:
+## requests and errors it saw, then its weight and state.
+states := "running" "rolled back" "promoted"
+u:s_how := { (name, rates) ->
+  rows := u:w_indows rates
+  name c_at "\n" c_at "\n" t:j_oin '{ j -> r := j s_elect rows; "  window " c_at (2 t:p_adLeft f_ormat 1 s_elect r) c_at ": " c_at (5 t:p_adLeft f_ormat 2 s_elect r) c_at " requests " c_at (3 t:p_adLeft f_ormat 3 s_elect r) c_at " errors -> " c_at (3 t:p_adLeft f_ormat 4 s_elect r) c_at " % " c_at d_isclose (5 s_elect r) s_elect states } m_ap r_ange t_ally rows
+}
+u:s_how ("good, 0.8 %", 12 r_eshape 0.008)
+u:s_how ("mediocre, 1.5 %", 12 r_eshape 0.015)
+u:s_how ("regresses at 20 %: 0.5 % then 3 %", (4 r_eshape 0.005) c_at 8 r_eshape 0.03)

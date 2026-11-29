@@ -1,0 +1,33 @@
+#!/usr/bin/env xetal
+# Rollout's decision P' = f(P, M, H), checked with Check: the minimum
+# sample, the threshold, the hysteresis band, advancing a canary step by
+# step, promotion, and a rollback that stays. Configuration: at least
+# 100 requests, roll back above 2 %, a window is good below 1 %, two good
+# windows in a row to advance. Run with "just run-lib Rollout policy".
+"ro:" u_se< "Rollout"
+"ch:" u_se< "Check"
+c := (100, 0.02, 0.01, 2)
+p := ro:n_ew 1 5 20 50 100
+"a canary starts at its first weight" ch:t_est 1 ch:i_s ro:w_eight p
+(pa, ha) := (c, p, 0 0 0) ro:d_ecide 50 10
+"20 % errors in 50 requests: too few to decide" ch:t_est ro:Running ch:i_s ro:s_tate pa
+"what was seen is kept" ch:t_est 50 10 0 ch:i_s ha
+(pb, hb) := (c, pa, ha) ro:d_ecide 50 0
+"with the next 50, 10 in 100 is above 2 %" ch:t_est ro:RolledBack ch:i_s ro:s_tate pb
+(pc, hc) := (c, pb, hb) ro:d_ecide 1000 0
+"a rollback is final: clean windows do not undo it" ch:t_est ro:RolledBack ch:i_s ro:s_tate pc
+clean := 10 2 r_eshape 100 0
+t := (c, p) ro:t_imeline clean
+t
+"clean windows: two per step, then promoted" ch:t_est 1 5 5 20 20 50 50 100 100 100 ch:i_s 2 s_elect_2 t
+"promoted only after the last step's two good windows" ch:t_est 1 1 3 ch:i_s 8 9 10 s_elect 3 s_elect_2 t
+# 1.5 % sits in the band: neither good nor bad, so the step never moves.
+band := 6 2 r_eshape 200 3
+"the hysteresis band holds the weight" ch:t_est 1 1 1 1 1 1 ch:i_s 2 s_elect_2 (c, p) ro:t_imeline band
+# Good, band, good, band: no two good in a row, no advance (no flapping).
+alt := 6 2 r_eshape 200 0  200 6
+"good windows must be in a row" ch:t_est 1 1 1 1 1 1 ch:i_s 2 s_elect_2 (c, p) ro:t_imeline alt
+# Two clean windows advance to 5 %; 30 errors in 100 there roll back.
+burst := 3 2 r_eshape 100 0  100 0  100 30
+"a bad burst at the next step rolls back" ch:t_est 1 5 0 ch:i_s 2 s_elect_2 (c, p) ro:t_imeline burst
+"blue/green: one step to 100 %" ch:t_est 100 100 ch:i_s 2 s_elect_2 (c, ro:n_ew 100) ro:t_imeline 2 2 r_eshape 100 0

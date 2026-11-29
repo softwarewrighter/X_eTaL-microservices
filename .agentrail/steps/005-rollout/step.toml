@@ -1,6 +1,6 @@
 number = 5
 slug = "rollout"
-status = "pending"
+status = "in-progress"
 description = "libs/Rollout (alias ro:): version routing as a pure function: traffic split b..."
 role = "production"
 context_files = []

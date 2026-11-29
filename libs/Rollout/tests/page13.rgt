@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run page13.xtl"
+exit_code = 0
