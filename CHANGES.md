@@ -13,6 +13,7 @@ X_eTaL-libraries or X_eTaL-FBP pin.
 
 ## 2026-11-29
 
+- `chore` Step 9 (xetal-bump-bcdd353) added and closed against the pin move 68bdd11; the cursor stays on step 5.
 - `pin` X_eTaL moved from ba6406b to bcdd353 (X_eTaL main 2026-11-29: adds the built-ins w_ithout and e_nlist, pads empty text with spaces under t_ake and r_eshape, a help line on error[empty]); X_eTaL-libraries (c7e812e) and X_eTaL-FBP (45af750) unchanged. Every baseline re-run unchanged (Balance 5, Topology 4, types included), 44 doc examples, the gate passes. Plan M1 and Settled note the move.
 
 ## 2026-11-28

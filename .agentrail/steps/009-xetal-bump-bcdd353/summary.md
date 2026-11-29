@@ -1,0 +1,1 @@
+X_eTaL pin moved ba6406b -> bcdd353 in its own commit (68bdd11); every baseline and doc example unchanged, the gate passes; X_eTaL-libraries and X_eTaL-FBP pins unchanged.

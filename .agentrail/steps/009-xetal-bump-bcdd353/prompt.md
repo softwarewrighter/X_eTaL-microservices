@@ -1,0 +1,1 @@
+Move the X_eTaL pin (XETAL_COMMIT) from ba6406b to bcdd353 (X_eTaL main 2026-11-29), leaving X_eTaL-libraries and X_eTaL-FBP; re-run every baseline, the doc examples and the gate.
