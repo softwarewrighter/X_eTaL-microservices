@@ -66,7 +66,10 @@ X_eTaL-FBP first pinned at `45af750` on 2026-11-27 (it pins X_eTaL
 `04c4c84`; Connections' test and demo outputs are the same at
 `ba6406b`). X_eTaL moved to `bcdd353` on 2026-11-29 (the user asked
 for the dependent repositories' pins to move): every baseline and doc
-example the same; X_eTaL-FBP stays at `45af750`.
+example the same; X_eTaL-FBP stays at `45af750`. X_eTaL-FBP moved to
+`e52c497` the same day (the user: its pin moved to X_eTaL `bcdd353`,
+and its ask X2 landed, Packets using `w_ithout` and `e_nlist`): every
+baseline and doc example the same.
 
 **M2. The four planes.** Specification (contracts, topology, policies,
 deployment), control (discovery, routing, deployment, health), data
