@@ -1,0 +1,11 @@
+{
+  "task_type": "library",
+  "state": {
+    "number": 5,
+    "step": "rollout"
+  },
+  "action": "X_eTaL library on Balance, reg-rs baselines, doc tests, just gate",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-11-29T10:57:41"
+}

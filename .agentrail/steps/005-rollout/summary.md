@@ -1,0 +1,1 @@
+libs/Rollout (ro:): split, shadow executions, routing, stable A/B cohorts, canary and blue/green policies, the rollback decision with minimum sample, threshold, hysteresis and a final rollback; page 13 reproduced; 36 checks, types, demo, 24 doc examples, docs
