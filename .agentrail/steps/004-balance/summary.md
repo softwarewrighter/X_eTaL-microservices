@@ -1,0 +1,1 @@
+libs/Balance (lb:): weighted least cost (page 15 reproduced exactly), round robin, smooth weighted round robin, least outstanding, seeded power of two choices on Random Philox, consistent hashing with virtual nodes; 37 checks in 3 test programs, types, demo, 24 doc examples, docs; ask L2 filed
