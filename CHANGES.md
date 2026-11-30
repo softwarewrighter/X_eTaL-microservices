@@ -13,6 +13,7 @@ X_eTaL-libraries or X_eTaL-FBP pin.
 
 ## 2026-11-29
 
+- `fix` the simulator's footer showed the commit before the one built (`build.rs` reran only when `.git/HEAD` changed, which a commit does not change); it now also watches `.git/logs/HEAD`. GitHub Pages switched from the Actions source to deploying the `gh-pages` branch (as X_eTaL-games does), so each publish deploys
 - `fix` the pages' footer as the X_eTaL live demo and its siblings show it: copyright, MIT License, the repository, all pages, the X_eTaL commit and the build (host, sha, time); the header gets this repository's logo (`images/xetal-logo-blue.png`, from X_eTaL's set, blue being unused by the siblings) linking back to all pages, and the favicon; the index page gets the same logo and footer
 - `docs` README: the live demo link (the simulator on GitHub Pages, published from `pages/` as the `gh-pages` branch at main 067c957)
 - `chore` saga step simulator-page complete

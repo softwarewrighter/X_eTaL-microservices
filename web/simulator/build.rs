@@ -22,4 +22,7 @@ fn main() {
     println!("cargo:rustc-env=XETAL_SHA={}", if xetal.is_empty() { "unknown".into() } else { xetal });
     println!("cargo:rerun-if-changed=../../XETAL_COMMIT");
     println!("cargo:rerun-if-changed=../../.git/HEAD");
+    // HEAD names the branch, so it does not change on a commit; the
+    // reflog does, so the footer always shows the commit built.
+    println!("cargo:rerun-if-changed=../../.git/logs/HEAD");
 }
