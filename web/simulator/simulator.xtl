@@ -1,0 +1,45 @@
+#!/usr/bin/env xetal
+## The progressive deployment simulator (the research's pages 12 and
+## 13): the live page runs this program with its controls' values in
+## the settings below and shows what it prints, line by line. Run as it
+## is, it prints page 13's numbers. Run with "just simulator".
+
+"ro:" u_se< "Rollout"
+# settings (the page writes these lines)
+rate := 1000
+share := 20
+errors := 0.008
+mode := 1
+limit := 0.02
+# end of settings
+
+## The candidate's errors in n requests at the error rate.
+u:f_ailed := { n -> f_loor 0.5 + errors * f_loat n }
+
+w := (100 - share) c_at share
+s := w ro:s_plit rate
+(runs, answers) := (mode, w) ro:e_xecutions rate
+# 1 the split: stable, candidate transactions a second
+s
+# 2 runs per version, 3 answers per version
+runs
+answers
+# 4 the candidate's errors a second, 5 executions a second in all
+errors * f_loat 2 s_elect runs
+'+ r_/ runs
+# 6 the state after ten seconds at this share: 1 healthy, 2 rolled back
+c := (100, limit, limit / 2, 2)
+n10 := 10 * 2 s_elect runs
+(p, _) := (c, ro:n_ew share c_at 100, 0 0 0) ro:d_ecide n10 c_at u:f_ailed n10
+ro:s_tate p
+# 7 a canary 1 5 20 50 100 at this error rate, windows of a minute:
+# per window the candidate's requests, errors, weight after, state after
+u:w_indow := { (q, h, rows) ->
+  req := 60 * 2 s_elect (ro:w_eights q) ro:s_plit rate
+  (q2, h2) := (c, q, h) ro:d_ecide req c_at u:f_ailed req
+  (q2, h2, rows c_at 1 4 r_eshape req c_at (u:f_ailed req) c_at (ro:w_eight q2) c_at ro:s_tate q2)
+}
+(_, _, t) := 12 'u:w_indow p_ower (ro:n_ew 1 5 20 50 100, 0 0 0, 0 4 r_eshape 0)
+r_avel t
+# 8 A/B: 1000 users' cohorts at this share, stable and candidate
+2 ro:c_ount (1, w) ro:c_ohort r_ange 1000

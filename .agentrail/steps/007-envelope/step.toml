@@ -1,4 +1,4 @@
-number = 6
+number = 7
 slug = "envelope"
 status = "pending"
 description = "libs/Envelope (alias tx:): the transaction envelope as columns (transaction i..."

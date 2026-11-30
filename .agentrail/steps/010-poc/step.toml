@@ -1,0 +1,9 @@
+number = 10
+slug = "poc"
+status = "pending"
+description = "demos/service-deployment: the research's first proof of concept (page 28) as ..."
+role = "production"
+context_files = []
+created_at = "2026-11-29T11:02:15"
+task_type = "demo"
+commits = []

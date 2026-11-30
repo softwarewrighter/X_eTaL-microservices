@@ -72,6 +72,26 @@ doc-test *names:
 gate:
     scripts/gate.sh
 
+# Test the live pages: each web app's X_eTaL program against its golden, and its native tests
+test-pages:
+    scripts/test-pages.sh
+
+# Run the simulator page's X_eTaL program at the command line (page 13's settings)
+simulator:
+    scripts/xt run web/simulator/simulator.xtl
+
+# Build the live site into pages/ (not tracked): every web/<slug>/ app with trunk, and the index
+pages:
+    scripts/build-pages.sh
+
+# Serve the built pages/ as GitHub Pages will: http://127.0.0.1:8491/X_eTaL-microservices/
+serve-pages port="8491":
+    scripts/serve-pages.sh "$1"
+
+# Publish pages/ as the gh-pages branch's only commit (the live site); needs a clean work tree
+publish-pages:
+    scripts/publish-pages.sh
+
 # Show the agentrail saga state
 status:
     agentrail status

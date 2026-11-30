@@ -1,0 +1,16 @@
+[package]
+name = "simulator-web"
+description = "The progressive deployment simulator in the browser: X_eTaL's Rollout library computes every number, this crate lays them out"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+xetal-play = { path = "../../work/xetal/components/web/crates/xetal-play" }
+xetal-store = { path = "../../work/xetal/components/base/crates/xetal-store" }
+yew = { version = "0.21", features = ["csr"] }
+web-sys = { version = "0.3", features = ["HtmlInputElement"] }
+console_error_panic_hook = "0.1"
+
+[workspace]

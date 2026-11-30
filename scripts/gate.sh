@@ -5,7 +5,9 @@
 # `agentrail complete`. Everything is checked every time while the
 # repository is small; an --affected mode, as the siblings have, comes
 # when a full run gets slow (docs/plan.md, M4).
-# Adapted from X_eTaL-manifolds' scripts/gate.sh (no demos or pages yet).
+# Adapted from X_eTaL-manifolds' scripts/gate.sh. The pages' wasm build
+# is just pages, not part of the gate (the native tests run the same
+# program through the same engine).
 #   scripts/gate.sh
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -18,6 +20,10 @@ if ls libs/*/src >/dev/null 2>&1; then
   scripts/test-libs.sh
   step "their doc examples"
   scripts/doc-test.sh
+fi
+if ls web/*/Cargo.toml >/dev/null 2>&1; then
+  step "the pages' programs and models"
+  scripts/test-pages.sh
 fi
 step "the cheap checks"
 # Concise X_eTaL: number literals strand, so a shape is written

@@ -52,6 +52,22 @@ Planned: Envelope, Health, then Resilience,
 Messaging, Sagas, Events, Trace ([`docs/plan.md`](docs/plan.md),
 "Libraries").
 
+## Live pages
+
+Pages that run X_eTaL in the browser, every number computed by this
+repository's libraries:
+
+- [Progressive deployment simulator](web/simulator/) -- canary, A/B and
+  shadow deployment of a candidate version: the traffic split, its
+  errors, and a canary that advances a step a minute or rolls back (the
+  research's pages 12 and 13, on Rollout)
+
+```bash
+just pages            # build them into pages/ (needs trunk and the wasm32 target)
+just serve-pages      # http://127.0.0.1:8491/X_eTaL-microservices/
+just simulator        # the simulator's X_eTaL program at the command line
+```
+
 ## Build and test
 
 Needs Rust (cargo), [just](https://github.com/casey/just),
