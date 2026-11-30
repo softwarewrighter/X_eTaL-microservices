@@ -39,6 +39,12 @@ details { margin-bottom: 16px; }
 summary { cursor: pointer; color: var(--dim); }
 pre { background: var(--panel); padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 13px; }
 pre.error { color: var(--bad); }
-footer { color: var(--dim); font-size: 13px; }
+footer { color: var(--dim); font-size: 13px; padding-top: 16px; margin-top: 20px; border-top: 1px solid #34404f; }
+footer a { color: var(--stable); }
+footer .sep { margin: 0 8px; }
+.caveat { color: var(--dim); font-size: 13px; }
+.brand { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.brand h1 { margin: 0; }
+.logo { height: 44px; width: auto; border-radius: 6px; display: block; }
 code { color: var(--ink); }
 @media (max-width: 640px) { .control { grid-template-columns: 1fr; } .versions { grid-template-columns: 1fr; } }

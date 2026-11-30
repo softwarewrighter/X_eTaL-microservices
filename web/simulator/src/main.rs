@@ -88,6 +88,28 @@ fn results(s: &Settings, o: &Outcome) -> Html {
     }
 }
 
+const REPO: &str = "https://github.com/softwarewrighter/X_eTaL-microservices";
+
+fn sep() -> Html {
+    html! { <span class="sep">{ "\u{00b7}" }</span> }
+}
+
+/// The footer, as the X_eTaL live demo and its siblings show it: the
+/// copyright, the license, the repository, the way back to all pages,
+/// the X_eTaL commit and the build.
+fn footer() -> Html {
+    html! {
+        <footer>
+            <span>{ "Copyright (c) 2026 Michael A Wright" }</span>{ sep() }
+            <span>{ "MIT License" }</span>{ sep() }
+            <a href={REPO} target="_blank">{ "Repository" }</a>{ sep() }
+            <a href="../">{ "All pages" }</a>{ sep() }
+            <span>{ format!("X_eTaL {}", env!("XETAL_SHA")) }</span>{ sep() }
+            <span>{ format!("build (host {}, sha {}, {})", env!("BUILD_HOST"), env!("BUILD_SHA"), env!("BUILD_TIMESTAMP")) }</span>
+        </footer>
+    }
+}
+
 #[function_component(App)]
 fn app() -> Html {
     let settings = use_state(Settings::page13);
@@ -113,7 +135,10 @@ fn app() -> Html {
     html! {
         <main>
             <header>
-                <h1>{"Progressive deployment simulator"}</h1>
+                <div class="brand">
+                    <a href="../" title="All pages"><img class="logo" src="xetal-logo-blue.png" alt="X_eTaL" /></a>
+                    <h1>{"Progressive deployment simulator"}</h1>
+                </div>
                 <p class="lede">{"A routing policy written in X_eTaL decides where each transaction goes and when a candidate version is rolled back. Every number on this page is computed in your browser by the X_eTaL program below, with the Rollout library of "}<a href="https://github.com/softwarewrighter/X_eTaL-microservices">{"X_eTaL-microservices"}</a>{"."}</p>
             </header>
             <section class="controls">
@@ -136,11 +161,8 @@ fn app() -> Html {
                 <summary>{"The X_eTaL program behind these numbers"}</summary>
                 <pre class="source">{ program(&s) }</pre>
             </details>
-            <footer>
-                {"The research's pages 12 and 13, reproduced. Built from "}
-                <code>{ env!("BUILD_SHA") }</code>{" with X_eTaL "}<code>{ env!("XETAL_SHA") }</code>
-                {". Production rollback also needs observation windows, comparable workloads and state compatibility; withdrawing traffic never undoes what a version already did."}
-            </footer>
+            <p class="caveat">{"The research's pages 12 and 13, reproduced. Production rollback also needs observation windows, comparable workloads and state compatibility; withdrawing traffic never undoes what a version already did."}</p>
+            { footer() }
         </main>
     }
 }
