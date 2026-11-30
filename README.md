@@ -26,6 +26,10 @@ debugged and adapted?
   Patterns). General functions come from
   [X_eTaL-libraries](https://github.com/softwarewrighter/X_eTaL-libraries).
 
+**Live demo:** [the progressive deployment simulator](https://softwarewrighter.github.io/X_eTaL-microservices/simulator/)
+-- canary, A/B and shadow deployment computed by X_eTaL in your
+browser ([all pages](https://softwarewrighter.github.io/X_eTaL-microservices/)).
+
 ## Status
 
 New. The plan, the architecture decisions and the roadmap are in
@@ -57,7 +61,8 @@ Messaging, Sagas, Events, Trace ([`docs/plan.md`](docs/plan.md),
 Pages that run X_eTaL in the browser, every number computed by this
 repository's libraries:
 
-- [Progressive deployment simulator](web/simulator/) -- canary, A/B and
+- [Progressive deployment simulator](https://softwarewrighter.github.io/X_eTaL-microservices/simulator/)
+  ([source](web/simulator/)) -- canary, A/B and
   shadow deployment of a candidate version: the traffic split, its
   errors, and a canary that advances a step a minute or rolls back (the
   research's pages 12 and 13, on Rollout)
