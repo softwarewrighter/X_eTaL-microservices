@@ -1,0 +1,1 @@
+the first live page: web/simulator, the research's progressive deployment simulator, X_eTaL (Rollout) computing every number in the browser via xetal-play; golden + native tests in the gate; build/serve/publish scripts on port 8491
