@@ -72,15 +72,19 @@ doc-test *names:
 gate:
     scripts/gate.sh
 
-# Test the live pages: each web app's X_eTaL program against its golden, and its native tests
-test-pages:
-    scripts/test-pages.sh
+# Test the live demo: the simulator's program against its golden, and the site's native tests
+test-site:
+    scripts/test-site.sh
 
-# Run the simulator page's X_eTaL program at the command line (page 13's settings)
+# Serve the live demo, rebuilt on change: http://127.0.0.1:8491/
+serve port="8491":
+    cd site && trunk serve --port {{port}} --address 127.0.0.1
+
+# Run the simulator's X_eTaL program at the command line (page 13's settings)
 simulator:
-    scripts/xt run web/simulator/simulator.xtl
+    scripts/xt run site/simulator.xtl
 
-# Build the live site into pages/ (not tracked): every web/<slug>/ app with trunk, and the index
+# Build the live demo into pages/ (not tracked): the site with trunk
 pages:
     scripts/build-pages.sh
 

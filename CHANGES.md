@@ -11,6 +11,10 @@ reordering, `release` milestone release, `chore` agentrail bookkeeping
 (step complete, saga archive), `pin` a move of the X_eTaL,
 X_eTaL-libraries or X_eTaL-FBP pin.
 
+## 2026-12-01
+
+- `feat` the live demo in the form of X_eTaL-FBP's and its siblings' (made from X_eTaL-FBP's `site/`), replacing the stand-alone simulator page: `site/`, the libraries down the side, for each its demos (Run, Edit beside the rendered form, Reset, seed), its reference (rendered, X_eTaL colored), its source and types (X_eTaL rendered and colored by `xetal-view`, as the X_eTaL live demo draws it), and a new Cross-reference tab (each export and where it is used: in its own library, the other libraries, the demos, the simulator, each a link); every library here, X_eTaL-FBP's and X_eTaL-libraries' importable with `u_se<`; the deployment simulator as a page of the site (`#simulator`), in its style, its program shown rendered with links to the library functions it calls; landing page, header and footer as the siblings'. `simulator/` redirects to `#simulator`. `scripts/test-site.sh` (`just test-site`, in the gate, replacing `test-pages.sh`): the simulator's golden (`site/golden/`) and the site's 7 native tests (every demo as recorded through the browser's engine, the pinned types, every library listed, page 13, shadow's 1200, a rollback, the cross-reference); `scripts/build-pages.sh` builds the site at `/X_eTaL-microservices/`; recipes `serve` (trunk serve on 8491) and `test-site`. `web/` removed. Checked in Chrome: the simulator, the rendered program, the Cross-reference tab. README "The live demo", plan M10
+
 ## 2026-11-29
 
 - `fix` the simulator's footer showed the commit before the one built (`build.rs` reran only when `.git/HEAD` changed, which a commit does not change); it now also watches `.git/logs/HEAD`. GitHub Pages switched from the Actions source to deploying the `gh-pages` branch (as X_eTaL-games does), so each publish deploys

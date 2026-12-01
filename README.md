@@ -26,9 +26,11 @@ debugged and adapted?
   Patterns). General functions come from
   [X_eTaL-libraries](https://github.com/softwarewrighter/X_eTaL-libraries).
 
-**Live demo:** [the progressive deployment simulator](https://softwarewrighter.github.io/X_eTaL-microservices/simulator/)
--- canary, A/B and shadow deployment computed by X_eTaL in your
-browser ([all pages](https://softwarewrighter.github.io/X_eTaL-microservices/)).
+**[The live demo](https://softwarewrighter.github.io/X_eTaL-microservices/)**
+-- the [progressive deployment simulator](https://softwarewrighter.github.io/X_eTaL-microservices/#simulator)
+and every library's demos, editable and runnable in your browser
+(WebAssembly), with each library's reference, source, types and
+cross-reference.
 
 ## Status
 
@@ -56,20 +58,29 @@ Planned: Envelope, Health, then Resilience,
 Messaging, Sagas, Events, Trace ([`docs/plan.md`](docs/plan.md),
 "Libraries").
 
-## Live pages
+## The live demo
 
-Pages that run X_eTaL in the browser, every number computed by this
-repository's libraries:
-
-- [Progressive deployment simulator](https://softwarewrighter.github.io/X_eTaL-microservices/simulator/)
-  ([source](web/simulator/)) -- canary, A/B and
-  shadow deployment of a candidate version: the traffic split, its
-  errors, and a canary that advances a step a minute or rolls back (the
-  research's pages 12 and 13, on Rollout)
+<https://softwarewrighter.github.io/X_eTaL-microservices/>, in the same
+form as X_eTaL-FBP's: the libraries down the side; for each, its demos
+(press Run, then Edit the program and run it again), its reference,
+its source, its exported types and a cross-reference (each export and
+where it is used: other libraries, demos, the simulator). Every
+library here, every X_eTaL-FBP library and every X_eTaL-libraries
+library can be imported there with `u_se<`. The
+[progressive deployment simulator](https://softwarewrighter.github.io/X_eTaL-microservices/#simulator)
+(the research's pages 12 and 13) sets traffic, the candidate's share,
+its error rate and the rollback limit, for a canary, an A/B test or a
+shadow, and shows the split, the errors, the deployment state and a
+canary advancing or rolled back, every number computed by its X_eTaL
+program ([`site/simulator.xtl`](site/simulator.xtl), shown on the page
+with links to the functions it calls) on Rollout.
 
 ```bash
-just pages            # build them into pages/ (needs trunk and the wasm32 target)
-just serve-pages      # http://127.0.0.1:8491/X_eTaL-microservices/
+just serve            # the site, rebuilt on change: http://127.0.0.1:8491/
+just pages            # build it into pages/ (needs trunk and the wasm32 target)
+just serve-pages      # preview pages/ at http://127.0.0.1:8491/X_eTaL-microservices/
+just publish-pages    # publish pages/ as the gh-pages branch (the live site)
+just test-site        # every demo and the simulator through the browser's engine
 just simulator        # the simulator's X_eTaL program at the command line
 ```
 

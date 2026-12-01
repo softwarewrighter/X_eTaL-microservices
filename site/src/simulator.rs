@@ -1,20 +1,11 @@
-//! The simulator's model: the X_eTaL program `simulator.xtl` with the
-//! page's settings written into it, run by X_eTaL's own engine
-//! (xetal-play), and what it prints read back. Nothing is computed
-//! here: every number comes from the program and the Rollout library.
+//! The progressive deployment simulator's model (the research's pages
+//! 12 and 13): the X_eTaL program `simulator.xtl` with the page's
+//! settings written into it, run by X_eTaL's own engine (xetal-play)
+//! with the site's store, and what it prints read back. Nothing is
+//! computed here: every number comes from the program and Rollout.
 
 /// The program, as the command line runs it (page 13's settings).
 pub const PROGRAM: &str = include_str!("../simulator.xtl");
-
-/// The libraries the program imports, at this repository's pins:
-/// Rollout imports Balance, Balance imports X_eTaL-libraries' Random,
-/// Random imports Bits.
-const LIBRARIES: [(&str, &str); 4] = [
-    ("Rollout", include_str!("../../../libs/Rollout/src/Rollout.xtl")),
-    ("Balance", include_str!("../../../libs/Balance/src/Balance.xtl")),
-    ("Random", include_str!("../../../work/xetal-libraries/libs/Random/src/Random.xtl")),
-    ("Bits", include_str!("../../../work/xetal-libraries/libs/Bits/src/Bits.xtl")),
-];
 
 /// Canary and A/B split the traffic; shadow runs the candidate beside.
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -89,19 +80,6 @@ pub fn program(s: &Settings) -> String {
     format!("{}{}{}", &PROGRAM[..start], block, &PROGRAM[end..])
 }
 
-/// Put the libraries in the engine's store (once: the browser has no
-/// files; natively the same in-memory store is used, so the tests see
-/// what the page sees).
-fn libraries() {
-    static STORE: std::sync::OnceLock<()> = std::sync::OnceLock::new();
-    STORE.get_or_init(|| {
-        xetal_store::install(std::sync::Arc::new(xetal_store::Memory::default()));
-        for (name, text) in LIBRARIES {
-            let _ = xetal_store::write(&format!("{name}.xtl"), text);
-        }
-    });
-}
-
 fn numbers(line: &str) -> Result<Vec<f64>, String> {
     line.split_whitespace()
         .map(|w| w.parse::<f64>().map_err(|e| format!("unexpected output {line:.60}: {e}")))
@@ -122,9 +100,9 @@ fn one(line: &str) -> Result<f64, String> {
     }
 }
 
-/// Run the program with these settings and read back what it prints.
+/// Run the program with these settings and read back what it prints
+/// (the site's store must be installed: `store::install`).
 pub fn simulate(s: &Settings) -> Result<Outcome, String> {
-    libraries();
     let run = xetal_play::run(&program(s), 1);
     if !run.err.is_empty() {
         return Err(run.err);

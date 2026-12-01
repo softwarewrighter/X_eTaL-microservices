@@ -1,0 +1,94 @@
+//! Every demo, run through xetal-play with the site's store (as the
+//! browser runs it, seed 1, ASCII frames), prints what its reg-rs
+//! baseline recorded; every library's types are what the page shows;
+//! every library is listed once; the simulator reproduces page 13 and
+//! the cross-reference finds what uses what. Made from X_eTaL-FBP's
+//! site/tests/demos.rs.
+
+use xetal_microservices_site::simulator::{simulate, Mode, Settings};
+use xetal_microservices_site::{exports, library, store, used_by, Place, LIBRARIES, ORDER};
+
+#[test]
+fn every_demo_runs_as_recorded() {
+    store::install();
+    xetal_grid::set_ascii(true);
+    let mut n = 0;
+    for lib in LIBRARIES {
+        assert!(!lib.demos.is_empty(), "{} has no demo", lib.name);
+        for demo in lib.demos {
+            let run = xetal_play::run(demo.source, 1);
+            assert_eq!(run.err, "", "{}/{}: error", lib.name, demo.name);
+            let expected: String = demo.expected.lines().filter(|l| !l.starts_with("drawn ")).map(|l| format!("{l}\n")).collect();
+            assert_eq!(run.out, expected, "{}/{}: output", lib.name, demo.name);
+            n += 1;
+        }
+    }
+    assert!(n >= LIBRARIES.len());
+}
+
+#[test]
+fn every_library_checks_to_its_pinned_types() {
+    store::install();
+    for lib in LIBRARIES {
+        let lines = xetal_play::check(lib.source);
+        assert_eq!(lines.join("\n") + "\n", lib.types, "{} types", lib.name);
+    }
+}
+
+#[test]
+fn every_library_is_listed_once() {
+    for lib in LIBRARIES {
+        assert_eq!(ORDER.iter().filter(|n| **n == lib.name).count(), 1, "{} in ORDER", lib.name);
+        assert!(lib.alias.ends_with(':'), "{} alias", lib.name);
+        assert!(lib.docs.contains("<table>"), "{} docs", lib.name);
+    }
+    assert_eq!(ORDER.len(), LIBRARIES.len());
+}
+
+#[test]
+fn simulator_page13() {
+    store::install();
+    let o = simulate(&Settings::page13()).unwrap();
+    assert_eq!(o.split, [800, 200]);
+    assert_eq!(o.answers, [800, 200]);
+    assert!((o.errors_per_sec - 1.6).abs() < 1e-9);
+    assert_eq!(o.executions, 1000);
+    assert_eq!(o.state, 1);
+    assert_eq!(o.canary.len(), 12);
+    assert_eq!(o.canary[9].state, 3, "promoted after ten minutes");
+}
+
+#[test]
+fn simulator_shadow_runs_1200() {
+    store::install();
+    let o = simulate(&Settings { mode: Mode::Shadow, ..Settings::page13() }).unwrap();
+    assert_eq!(o.runs, [1000, 200]);
+    assert_eq!(o.answers, [1000, 0]);
+    assert_eq!(o.executions, 1200);
+}
+
+#[test]
+fn simulator_above_the_limit_rolls_back() {
+    store::install();
+    let o = simulate(&Settings { errors: 3.0, ..Settings::page13() }).unwrap();
+    assert_eq!(o.state, 2);
+    assert_eq!(o.canary[0].state, 2);
+    assert!(o.canary.iter().skip(1).all(|w| w.weight == 0));
+}
+
+#[test]
+fn cross_reference() {
+    let balance = library("Balance").unwrap();
+    let rollout = library("Rollout").unwrap();
+    assert!(exports(balance).contains(&"s_mooth"));
+    // Rollout's r_oute is built on Balance's s_mooth.
+    assert!(used_by(balance, "s_mooth").contains(&Place::Source("Rollout")));
+    // Balance's c_ounts is used by its own t_woChoices example? Its demo, at least.
+    assert!(used_by(balance, "c_ounts").contains(&Place::Demo("Balance", "compare")));
+    // The simulator calls Rollout's d_ecide.
+    assert!(used_by(rollout, "d_ecide").contains(&Place::Simulator));
+    // Rollout's t_imeline is built on its own r_un.
+    assert!(used_by(rollout, "r_un").contains(&Place::Source("Rollout")));
+    // An export's definition alone is not a use.
+    assert!(!used_by(library("Topology").unwrap(), "p_aths").contains(&Place::Source("Topology")));
+}

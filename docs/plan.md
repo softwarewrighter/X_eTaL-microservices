@@ -143,15 +143,19 @@ to P3), the library or demo that covers it, and its status. A pattern
 is "covered" only with a tested library function or demo.
 
 **M10. Demos and pages.** A demo is a library's `demos/` program with
-its baseline. Pages follow X_eTaL-games: a page is a web app in
-`web/<slug>/` (Rust, yew, built with trunk) that runs its X_eTaL program
-`web/<slug>/<slug>.xtl` with X_eTaL's own engine (`xetal-play`) in the
-browser, the libraries in its in-memory store; the program's settings
-block is what the page's controls write. X_eTaL computes every number a
-page shows, Rust only lays it out. The program run at the command line
-has a golden (`web/<slug>/golden/`) and the app native tests of the
-same run, both in the gate; `just pages` builds `pages/` (not tracked),
-published as `gh-pages`. This repository's local port is **8491**. The
+its baseline. The live demo is one site in the form of X_eTaL-FBP's
+(`site/`, Rust and yew built with trunk, made from X_eTaL-FBP's site):
+every library's demos runnable and editable, its reference, source,
+types and cross-reference, X_eTaL rendered and colored by X_eTaL's own
+`xetal-view`, programs run by X_eTaL's own engine (`xetal-play`) with
+every library here, X_eTaL-FBP's and X_eTaL-libraries' in its
+in-memory store. An interactive page (the simulator) is an X_eTaL
+program (`site/simulator.xtl`) whose settings block the page's controls
+write; X_eTaL computes every number a page shows, Rust only lays it
+out. The program has a golden (`site/golden/`), and the site's native
+tests run every demo and the simulator through the browser's engine;
+both are in the gate. `just pages` builds `pages/` (not tracked),
+published as `gh-pages`, which GitHub Pages deploys. This repository's local port is **8491**. The
 first page is the progressive deployment simulator (research pages 12
 and 13); the Service Deployment Explorer (page 71) follows the proof of
 concept.
@@ -197,7 +201,8 @@ regrouped by what can be built before X_eTaL-FBP delivers.
       hysteresis and a final rollback).
    6. `simulator-page`: the first live page, the research's progressive
       deployment simulator (pages 12 and 13), moved ahead of saga 6 by
-      the user on 2026-11-29 (done 2026-11-29: `web/simulator/`).
+      the user on 2026-11-29 (done 2026-11-29; on 2026-12-01 the pages became one site in the
+      form of X_eTaL-FBP's, `site/`).
    7. `envelope`: libs/Envelope, typed outcomes and the effect guard.
    8. `health`: libs/Health, heartbeats and the five levels.
    9. `xetal-bump-bcdd353`: the X_eTaL pin move of 2026-11-29, recorded
