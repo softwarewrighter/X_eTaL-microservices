@@ -1,0 +1,37 @@
+#!/usr/bin/env xetal
+# Envelope's columns, checked with Check: making envelopes, reading and
+# stamping fields, calls down a path (the trace and the deadline travel,
+# the caller becomes the parent), retries that keep the idempotency key,
+# and the deadline checks. Run with "just run-lib Envelope envelope".
+"tx:" u_se< "Envelope"
+"ch:" u_se< "Check"
+es := (tx:Domain, 2, 1000) tx:s_tart 101 102 103
+"one row per transaction, one column per field" ch:t_est 3 10 ch:i_s s_hape es
+"each is the root of its own trace" ch:t_est 101 102 103 ch:i_s tx:Trace tx:f_ield es
+"no parent" ch:t_est 0 0 0 ch:i_s tx:Parent tx:f_ield es
+"the key is the id" ch:t_est 101 102 103 ch:i_s tx:Key tx:f_ield es
+# The router stamps the epoch that routed them and their A/B cohorts.
+routed := (tx:Cohort, 1 2 1) tx:s_et (tx:Epoch, 7) tx:s_et es
+"one epoch for all" ch:t_est 7 7 7 ch:i_s tx:Epoch tx:f_ield routed
+"a cohort each" ch:t_est 1 2 1 ch:i_s tx:Cohort tx:f_ield routed
+"stamping makes new rows; the old ones are as they were" ch:t_est 0 0 0 ch:i_s tx:Epoch tx:f_ield es
+"only the stamped fields change" ch:t_est (8 t_ake 1 s_elect es) ch:i_s 8 t_ake 1 s_elect routed
+# A -> B -> C: each call a child of the one before.
+b := 201 202 203 tx:c_hild routed
+c := 301 302 303 tx:c_hild b
+"the trace travels" ch:t_est 101 102 103 ch:i_s tx:Trace tx:f_ield c
+"the caller is the parent" ch:t_est 201 202 203 ch:i_s tx:Parent tx:f_ield c
+"the deadline travels" ch:t_est 1000 1000 1000 ch:i_s tx:Deadline tx:f_ield c
+"so do the epoch and the cohort" ch:t_est 7 1 ch:i_s 9 10 s_elect 1 s_elect c
+"each call has its own key" ch:t_est 301 302 303 ch:i_s tx:Key tx:f_ield c
+again := 401 402 403 tx:r_etry c
+"a retry has a new id" ch:t_est 401 402 403 ch:i_s tx:Id tx:f_ield again
+"and the same key" ch:t_est 301 302 303 ch:i_s tx:Key tx:f_ield again
+"and the same parent" ch:t_est 201 202 203 ch:i_s tx:Parent tx:f_ield again
+# Deadlines: a call's timeout only ever brings its deadline forward.
+"none expired at 1000" ch:t_est 0 0 0 ch:i_s 1000 tx:e_xpired c
+"all expired at 1001" ch:t_est 1 1 1 ch:i_s 1001 tx:e_xpired c
+"time left" ch:t_est 250 250 250 ch:i_s 750 tx:r_emaining c
+"none left after" ch:t_est 0 0 0 ch:i_s 1200 tx:r_emaining c
+"a 100 ms timeout at 600" ch:t_est 700 700 700 ch:i_s tx:Deadline tx:f_ield (600, 100) tx:b_ound c
+"a 500 ms timeout at 600 keeps the caller's deadline" ch:t_est 1000 1000 1000 ch:i_s tx:Deadline tx:f_ield (600, 500) tx:b_ound c

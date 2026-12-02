@@ -1,0 +1,32 @@
+#!/usr/bin/env xetal
+# Envelope's typed outcomes, the retry rule, the effect guard and the
+# idempotent consumer, checked with Check. Run with
+# "just run-lib Envelope outcomes".
+"tx:" u_se< "Envelope"
+"ch:" u_se< "Check"
+# Five calls with a deadline of 100: in time and accepted, in time and
+# refused, never delivered, answered late, delivered and never answered.
+o := 100 tx:o_utcome (1 1 0 1 1, 40 60 0 140 0, 1 0 0 1 1)
+o
+"the five outcomes" ch:t_est (tx:Ok c_at tx:Rejected c_at tx:TransportFailure c_at tx:Timeout c_at tx:Unknown) ch:i_s o
+"an answer exactly at the deadline is in time" ch:t_est tx:Ok ch:i_s 100 tx:o_utcome (1, 100, 1)
+"a request that never arrived has no answer to wait for" ch:t_est tx:TransportFailure ch:i_s 100 tx:o_utcome (0, 0, 1)
+"deadlines one per call" ch:t_est (tx:Ok c_at tx:Timeout) ch:i_s 50 30 tx:o_utcome (1 1, 40 40, 1 1)
+"not idempotent: only a transport failure is retried" ch:t_est 0 0 1 0 0 ch:i_s 0 tx:r_etryable o
+"idempotent: a timeout and an unknown outcome too" ch:t_est 0 0 1 1 1 ch:i_s 1 tx:r_etryable o
+# The guard: one transaction of each class asks for a payment.
+all := (tx:Class, tx:Domain c_at tx:Heartbeat c_at tx:Synthetic c_at tx:Replay c_at tx:Shadow) tx:s_et (tx:Domain, 1, 500) tx:s_tart 1 2 3 4 5
+"a payment only for the domain transaction" ch:t_est 1 0 0 0 0 ch:i_s 1 tx:g_uard all
+"a read for every class" ch:t_est 1 1 1 1 1 ch:i_s 0 tx:g_uard all
+"one flag per envelope: the heartbeat's payment is refused" ch:t_est 1 0 1 1 1 ch:i_s 0 1 0 0 0 tx:g_uard all
+# The idempotent consumer: deliveries 1 2 then 1 again (a retry) and 3,
+# then a second batch with 3 (a duplicate across batches) and 4.
+first := (tx:Domain, 1, 500) tx:s_tart 1 2 3
+batch := (tx:Key, 1 2 1 3) tx:s_et 11 12 13 14 tx:r_etry (tx:Domain, 1, 500) tx:s_tart 1 2 1 3
+(seen, take) := (0 r_eshape 0) tx:a_ccept batch
+"a retry in the same batch is processed once" ch:t_est 1 1 0 1 ch:i_s take
+"the keys seen" ch:t_est 1 2 3 ch:i_s seen
+(seen2, take2) := seen tx:a_ccept (tx:Domain, 1, 500) tx:s_tart 3 4
+"a key seen in an earlier batch is a duplicate" ch:t_est 0 1 ch:i_s take2
+"and the new one is remembered" ch:t_est 1 2 3 4 ch:i_s seen2
+"nothing seen, nothing repeated: all processed" ch:t_est 1 1 1 ch:i_s (0 r_eshape 0) tx:n_ovel first

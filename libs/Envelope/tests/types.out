@@ -1,0 +1,34 @@
+l:Id : Int
+l:Trace : Int
+l:Parent : Int
+l:Correlation : Int
+l:Schema : Int
+l:Class : Int
+l:Deadline : Int
+l:Key : Int
+l:Epoch : Int
+l:Cohort : Int
+l:Fields : Int
+l:Domain : Int
+l:Heartbeat : Int
+l:Synthetic : Int
+l:Replay : Int
+l:Shadow : Int
+l:Ok : Int
+l:Rejected : Int
+l:TransportFailure : Int
+l:Timeout : Int
+l:Unknown : Int
+l:s_tart : Num a => (a, a, a) -> a -> a
+l:f_ield : Int -> a -> a
+l:s_et : (Num a, Truthy a) => (Int, a) -> a -> a
+l:c_hild : (Num a, Truthy a) => a -> a -> a
+l:r_etry : (Num a, Truthy a) => a -> a -> a
+l:e_xpired : (Ord a, Truthy b) => a -> a -> b
+l:r_emaining : (Num a, Truthy a) => a -> a -> a
+l:b_ound : (Num a, Truthy a) => (a, a) -> a -> a
+l:o_utcome : Num a => a -> (Int, a, Int) -> Int
+l:r_etryable : (Num a, Truthy a) => a -> Int -> a
+l:g_uard : (Num a, Truthy a) => a -> Int -> a
+l:n_ovel : Eq a => a -> a -> Int
+l:a_ccept : Eq a => a -> a -> (a, Int)

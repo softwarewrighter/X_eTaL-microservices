@@ -203,7 +203,11 @@ regrouped by what can be built before X_eTaL-FBP delivers.
       deployment simulator (pages 12 and 13), moved ahead of saga 6 by
       the user on 2026-11-29 (done 2026-11-29; on 2026-12-01 the pages became one site in the
       form of X_eTaL-FBP's, `site/`).
-   7. `envelope`: libs/Envelope, typed outcomes and the effect guard.
+   7. `envelope`: libs/Envelope, typed outcomes and the effect guard
+      (done 2026-12-01: the envelope as an n by 10 matrix with named
+      columns, calls and retries, deadlines, the five classes and
+      outcomes, the retry rule, the effect guard, the idempotent
+      consumer).
    8. `health`: libs/Health, heartbeats and the five levels.
    9. `xetal-bump-bcdd353`: the X_eTaL pin move of 2026-11-29, recorded
       as a step by the session that made it.

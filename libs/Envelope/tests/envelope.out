@@ -1,0 +1,22 @@
+ok: one row per transaction, one column per field
+ok: each is the root of its own trace
+ok: no parent
+ok: the key is the id
+ok: one epoch for all
+ok: a cohort each
+ok: stamping makes new rows; the old ones are as they were
+ok: only the stamped fields change
+ok: the trace travels
+ok: the caller is the parent
+ok: the deadline travels
+ok: so do the epoch and the cohort
+ok: each call has its own key
+ok: a retry has a new id
+ok: and the same key
+ok: and the same parent
+ok: none expired at 1000
+ok: all expired at 1001
+ok: time left
+ok: none left after
+ok: a 100 ms timeout at 600
+ok: a 500 ms timeout at 600 keeps the caller's deadline

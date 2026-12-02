@@ -1,0 +1,52 @@
+#!/usr/bin/env xetal
+## A checkout calls Payments, which charges a card: an irreversible
+## effect. Six transactions arrive: four orders, a heartbeat and a shadow
+## copy of an order. Some calls fail on the way; the ones it is safe to
+## send again are retried with the same idempotency key. Payments
+## processes a key once and charges only domain transactions, so every
+## order that should pay pays exactly once and the tests cause nothing.
+## Run with "just demo Envelope checkout".
+
+"tx:" u_se< "Envelope"
+"t:" u_se< "Strings"
+classes := "domain" "heartbeat" "synthetic" "replay" "shadow"
+outcomes := "ok" "rejected" "transport failure" "timeout" "unknown"
+
+# The checkout's transactions, due within 300 ms; the router stamps routing epoch 3.
+orders := (tx:Class, 1 1 1 1 2 5) tx:s_et (tx:Epoch, 3) tx:s_et (tx:Domain, 1, 300) tx:s_tart 1 2 3 4 5 6
+# Each calls Payments with a timeout of 200 ms, at time 0.
+calls := (0, 200) tx:b_ound 11 12 13 14 15 16 tx:c_hild orders
+
+## u:a_ttempt (seen, calls, reached, answered, accepted): one try of the
+## calls: (seen', outcomes, charged): what Payments did with the ones
+## that reached it (a key once, an effect only for the domain) and what
+## the checkout learned.
+u:a_ttempt := { (seen, calls, reached, answered, accepted) ->
+  o := (tx:Deadline tx:f_ield calls) tx:o_utcome (reached, answered, accepted)
+  arrived := reached r_eplicate calls
+  (seen2, fresh) := seen tx:a_ccept arrived
+  pays := fresh * (reached r_eplicate accepted) * 1 tx:g_uard arrived
+  n := t_ally reached
+  at := (r_ange n) '= t_able w_here reached
+  (seen2, o, '+ r_/_2 at * (s_hape at) r_eshape pays)
+}
+
+## u:s_how (title, calls, outcomes, charged): a line per call.
+u:s_how := { (title, calls, o, charged) ->
+  title c_at "\n" c_at "\n" t:j_oin '{ j ->
+    r := j s_elect calls
+    "  call " c_at (f_ormat tx:Id s_elect r) c_at " for " c_at (9 t:p_adRight d_isclose (tx:Class s_elect r) s_elect classes) c_at " key " c_at (f_ormat tx:Key s_elect r) c_at ": " c_at (17 t:p_adRight d_isclose (j s_elect o) s_elect outcomes) c_at d_isclose (1 + j s_elect charged) s_elect "" "card charged"
+  } m_ap r_ange t_ally calls
+}
+
+# First try: 11 answered, 12 carried out but answered too late, 13 lost
+# on the way, 14 refused (card declined), 15 answered, 16's reply lost.
+(seen, o1, c1) := u:a_ttempt (0 r_eshape 0, calls, 1 1 0 1 1 1, 50 250 0 80 60 0, 1 1 1 0 1 1)
+u:s_how ("first try", calls, o1, c1)
+# Payments is idempotent (by key), so a timeout or an unknown outcome may be retried too.
+again := 1 tx:r_etryable o1
+retries := 21 22 23 tx:r_etry again r_eplicate calls
+(seen2, o2, c2) := u:a_ttempt (seen, retries, 1 1 1, 40 40 40, 1 1 1)
+u:s_how ("retries, the same keys", retries, o2, c2)
+"keys Payments has seen: " c_at f_ormat seen2
+"cards charged: " c_at f_ormat '+ r_/ c1 c_at c2

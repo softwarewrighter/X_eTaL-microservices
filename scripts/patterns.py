@@ -4,14 +4,14 @@
   scripts/py scripts/patterns.py --check   # fail when the table does not match the rows (the gate)
   scripts/py scripts/patterns.py --write   # rewrite the table from the rows
 
-A row's status is its last column (covered, planned, FBP, later); the
+A row's status is its last column (covered, partly, planned, FBP, later); the
 Richardson sections are counted together, every other section alone.
 """
 import sys
 from pathlib import Path
 
 DOC = Path(__file__).resolve().parent.parent / "docs" / "patterns.md"
-STATUSES = ("covered", "planned", "FBP", "later")
+STATUSES = ("covered", "partly", "planned", "FBP", "later")
 HEADER = ("| Pattern", "| Family", "| Concept", "| Group", "| ---")
 
 
@@ -32,9 +32,9 @@ def count(text):
 
 
 def table(groups):
-    rows = ["| Group | Rows | Covered | Planned | FBP | Later |", "| ----- | ---- | ------- | ------- | --- | ----- |"]
+    rows = ["| Group | Rows | Covered | Partly | Planned | FBP | Later |", "| ----- | ---- | ------- | ------ | ------- | --- | ----- |"]
     for g, c in groups.items():
-        rows.append(f"| {g} | {sum(c.values())} | {c['covered']} | {c['planned']} | {c['FBP']} | {c['later']} |")
+        rows.append(f"| {g} | {sum(c.values())} | {c['covered']} | {c['partly']} | {c['planned']} | {c['FBP']} | {c['later']} |")
     return "\n".join(rows) + "\n"
 
 

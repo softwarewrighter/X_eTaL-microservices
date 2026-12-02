@@ -1,0 +1,246 @@
+## Envelope: what travels with every transaction between services --
+## its ids, class, deadline, idempotency key, routing epoch and cohort
+## -- kept as columns; the five classes and the five typed outcomes of a
+## remote call as named codes; deadline checks; the effect guard that
+## refuses irreversible effects to anything but domain transactions; and
+## duplicate detection by idempotency key.
+## Import it with an alias of your choice: "tx:" u_se< "Envelope".
+## Put libs/Envelope/src on XETAL_PATH ("just path"); the reference is libs/Envelope/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## n envelopes are an n by 10 matrix of Ints, one row per transaction,
+## one column per field (tx:Id to tx:Cohort); the payload travels beside
+## them, row for row. An envelope is never changed: the functions that
+## stamp a field or make a child return new rows. Times (deadlines, now)
+## are whole milliseconds of the simulation's clock.
+
+### Fields (column numbers)
+
+## The transaction's own id.
+l:Id := 1
+
+## The trace it belongs to.
+l:Trace := 2
+
+## The transaction that made this call (its parent span), 0 for none.
+l:Parent := 3
+
+## The correlation id a reply carries back to its request.
+l:Correlation := 4
+
+## The contract version of the payload.
+l:Schema := 5
+
+## The class: tx:Domain, tx:Heartbeat, tx:Synthetic, tx:Replay or
+## tx:Shadow.
+l:Class := 6
+
+## The time by which an answer is useless.
+l:Deadline := 7
+
+## The idempotency key: a retried or duplicated delivery carries the
+## same key, so it is processed once.
+l:Key := 8
+
+## The routing epoch: the version of the policy that routed it.
+l:Epoch := 9
+
+## The experiment cohort it belongs to (an A/B version), 0 for none.
+l:Cohort := 10
+
+## How many fields an envelope has.
+l:Fields := 10
+
+### Classes
+
+## A business request: the only class whose irreversible effects are
+## carried out.
+l:Domain := 1
+
+## A synthetic test of a domain path, sent all the time.
+l:Heartbeat := 2
+
+## Any other synthetic transaction (a probe, a load test).
+l:Synthetic := 3
+
+## A recorded transaction sent again, to reproduce or compare.
+l:Replay := 4
+
+## A copy of a domain transaction run on a candidate version, its answer
+## compared, never returned.
+l:Shadow := 5
+
+### Outcomes of a remote call
+
+## Carried out; the answer is here.
+l:Ok := 1
+
+## The service refused it (a domain rule, a contract): the same request
+## is refused again.
+l:Rejected := 2
+
+## It never reached the service: safe to retry.
+l:TransportFailure := 3
+
+## The deadline passed with no answer: it may have been carried out.
+l:Timeout := 4
+
+## The outcome cannot be known (the connection was lost mid-reply).
+l:Unknown := 5
+
+### Making and reading envelopes
+
+## (class, schema, deadline) s_tart ids: new transactions, one per id,
+## each the root of its own trace: trace, correlation and idempotency key
+## are its id, no parent, routing epoch and cohort 0 (stamp them with
+## tx:s_et).
+## >> "tx:" u_se< "Envelope"
+## >> (tx:Domain, 1, 500) tx:s_tart 7 8
+## 7 7 0 7 1 1 500 7 0 0
+## 8 8 0 8 1 1 500 8 0 0
+l:s_tart := { (class, schema, deadline) ids ->
+  n := t_ally ids
+  z := n r_eshape 0
+  cols := ids c_at ids c_at z c_at ids c_at (n r_eshape schema) c_at (n r_eshape class) c_at (n r_eshape deadline) c_at ids c_at z c_at z
+  o_\ (l:Fields c_at n) r_eshape cols
+}
+
+## f f_ield es: field f of every envelope (a column).
+## >> "tx:" u_se< "Envelope"
+## >> tx:Deadline tx:f_ield (tx:Domain, 1, 500) tx:s_tart 7 8
+## 500 500
+l:f_ield := { f es -> f s_elect_2 es }
+
+## (f, v) s_et es: the envelopes with field f set to v, one value for
+## all or one per envelope (stamping a routing epoch, a cohort).
+## >> "tx:" u_se< "Envelope"
+## >> tx:Cohort tx:f_ield (tx:Cohort, 1 2) tx:s_et (tx:Domain, 1, 500) tx:s_tart 7 8
+## 1 2
+l:s_et := { (f, v) es ->
+  (n, k) := (f_irst s_hape es, 2 s_elect s_hape es)
+  at := (s_hape es) r_eshape f = r_ange k
+  vs := o_\ (k c_at n) r_eshape v
+  es + at * vs - es
+}
+
+## ids c_hild es: the calls the envelopes' transactions make, one each,
+## with new ids: the same trace, class, schema, deadline (a deadline
+## travels downstream), epoch and cohort; the caller as parent; the
+## call's own id as its correlation id and idempotency key.
+## >> "tx:" u_se< "Envelope"
+## >> 20 tx:c_hild (tx:Domain, 1, 500) tx:s_tart 7
+## 20 7 7 20 1 1 500 20 0 0
+l:c_hild := { ids es ->
+  a := (l:Parent, l:Id l:f_ield es) l:s_et es
+  b := (l:Id, ids) l:s_et a
+  c := (l:Correlation, ids) l:s_et b
+  (l:Key, ids) l:s_et c
+}
+
+## ids r_etry es: the envelopes sent again with new transaction ids and
+## everything else the same, the idempotency key above all, so the
+## receiver can tell a retry from a new request.
+## >> "tx:" u_se< "Envelope"
+## >> 30 tx:r_etry 20 tx:c_hild (tx:Domain, 1, 500) tx:s_tart 7
+## 30 7 7 20 1 1 500 20 0 0
+l:r_etry := { ids es -> (l:Id, ids) l:s_et es }
+
+### Deadlines
+
+## now e_xpired es: 1 for each envelope whose deadline has passed (an
+## answer now is useless: do not start the work).
+## >> "tx:" u_se< "Envelope"
+## >> 500 tx:e_xpired (tx:Domain, 1, 499 500 501) tx:s_tart 1 2 3
+## 1 0 0
+l:e_xpired := { now es -> now > l:Deadline l:f_ield es }
+
+## now r_emaining es: the milliseconds left before each deadline, 0 once
+## it has passed.
+## >> "tx:" u_se< "Envelope"
+## >> 450 tx:r_emaining (tx:Domain, 1, 400 500) tx:s_tart 1 2
+## 0 50
+l:r_emaining := { now es -> d := (l:Deadline l:f_ield es) - now; d * d > 0 }
+
+## (now, timeout) b_ound es: the envelopes with their deadlines brought
+## forward to now + timeout where that is sooner (a call's own timeout
+## never extends its caller's deadline).
+## >> "tx:" u_se< "Envelope"
+## >> tx:Deadline tx:f_ield (100, 300) tx:b_ound (tx:Domain, 1, 350 500) tx:s_tart 1 2
+## 350 400
+l:b_ound := { (now, timeout) es ->
+  d := l:Deadline l:f_ield es
+  t := now + timeout
+  (l:Deadline, (d * d <= t) + t * d > t) l:s_et es
+}
+
+### Outcomes
+
+## deadlines o_utcome (reached, answered, accepted): each call's outcome
+## code from what happened to it: whether the request reached the
+## service (1 or 0), when its answer came back (0 if none did) and
+## whether the service accepted it (1 or 0). Not reached is a transport
+## failure; an answer after the deadline a timeout; no answer an unknown
+## outcome (it may have been carried out); an answer in time ok, or
+## rejected.
+## >> "tx:" u_se< "Envelope"
+## >> 100 tx:o_utcome (1 1 0 1 1, 50 50 0 150 0, 1 0 0 1 1)
+## 1 2 3 4 5
+l:o_utcome := { deadlines (reached, answered, accepted) ->
+  late := answered > deadlines
+  none := answered = 0
+  inTime := (n_ot late) * n_ot none
+  inside := (none * l:Unknown) + (late * l:Timeout) + inTime * 2 - accepted
+  (l:TransportFailure * n_ot reached) + reached * inside
+}
+
+## idempotent r_etryable outcomes: 1 for each outcome that may be sent
+## again: a transport failure always; a timeout or an unknown outcome
+## only when the operation is idempotent (it may have been carried out
+## already); never an ok or a rejection.
+## >> "tx:" u_se< "Envelope"
+## >> 0 tx:r_etryable 1 2 3 4 5
+## 0 0 1 0 0
+l:r_etryable := { idempotent outcomes ->
+  (outcomes = l:TransportFailure) + idempotent * (outcomes = l:Timeout) + outcomes = l:Unknown
+}
+
+### The effect guard
+
+## irreversible g_uard es: 1 for each envelope whose effect may be
+## carried out, 0 where it is refused: an irreversible effect (a
+## payment, a shipment, an email; irreversible is 1 or 0, one for all or
+## one per envelope) only for a domain transaction. Heartbeat,
+## synthetic, replay and shadow transactions go through the same code
+## but never cause what they only test.
+## >> "tx:" u_se< "Envelope"
+## >> 1 tx:g_uard (tx:Class, 1 2 3 4 5) tx:s_et (tx:Domain, 1, 500) tx:s_tart 1 2 3 4 5
+## 1 0 0 0 0
+l:g_uard := { irreversible es ->
+  domain := l:Domain = l:Class l:f_ield es
+  (n_ot irreversible) + irreversible * domain
+}
+
+### Duplicates
+
+## seen n_ovel es: 1 for each envelope to process: its idempotency key
+## is not among the keys seen before, nor on an earlier envelope here.
+## >> "tx:" u_se< "Envelope"
+## >> 5 tx:n_ovel 30 tx:r_etry (tx:Domain, 1, 500) tx:s_tart 4 5 4 6
+## 1 0 0 1
+l:n_ovel := { seen es ->
+  keys := l:Key l:f_ield es
+  n := t_ally keys
+  earlier := '+ r_/_2 (keys '= t_able keys) * (r_ange n) '> t_able r_ange n
+  (n_ot keys m_ember? seen) * earlier = 0
+}
+
+## seen a_ccept es: the idempotent consumer's step: (seen', mask), the
+## keys seen so far with the new ones added, and tx:n_ovel's mask. Start
+## with no keys seen: 0 r_eshape 0.
+## >> "tx:" u_se< "Envelope"
+## >> (0 r_eshape 0) tx:a_ccept (tx:Domain, 1, 500) tx:s_tart 4 5 4
+## (4 5, 1 1 0)
+l:a_ccept := { seen es ->
+  new := seen l:n_ovel es
+  (seen c_at new r_eplicate l:Key l:f_ield es, new)
+}

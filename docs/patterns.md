@@ -4,7 +4,7 @@ Every pattern this repository means to cover, where its coverage will
 come from, and how far it has got (docs/plan.md, M9). A pattern is
 **covered** only when a tested library function or demo shows it;
 **planned** means a library or demo of the roadmap is meant to cover
-it; **FBP** means X_eTaL-FBP owns it and this repository uses it
+it; **partly** means a tested library covers part of it (the first named under coverage) and the rest is planned; **FBP** means X_eTaL-FBP owns it and this repository uses it
 (`docs/xetal-FBP-asks.md`); **later** means no saga has it yet.
 
 Sources: Chris Richardson, *Microservices Patterns* (Manning, 2018),
@@ -35,10 +35,10 @@ optional), adjusted where noted.
 
 | Pattern | Src | Pri | X_eTaL mapping | Coverage | Saga | Status |
 | ------- | --- | --- | -------------- | -------- | ---- | ------ |
-| Remote procedure invocation | R | P1 | request/response with typed outcomes (ok, rejected, transport failure, timeout, unknown) | Envelope | 1 | planned |
+| Remote procedure invocation | R | P1 | request/response with typed outcomes (ok, rejected, transport failure, timeout, unknown) | Envelope | 1 | covered |
 | Messaging | R | P0 | asynchronous streams of packets; at the service level, messages between services | FBP; Messaging | 2 | FBP |
 | Domain-specific protocol | R | P2 | a gateway to a GPU, FPGA or other service by a native extension | extensions | 7 | later |
-| Idempotent consumer | R | P1 | an idempotency key and a seen-set: duplicates answered from the record, not processed again | Envelope, Messaging | 1, 2 | planned |
+| Idempotent consumer | R | P1 | an idempotency key and a seen-set: duplicates answered from the record, not processed again | Envelope, Messaging | 1, 2 | partly |
 
 ## Richardson: service discovery
 
@@ -59,7 +59,7 @@ optional), adjusted where noted.
 | Bulkhead | O | P1 | a concurrency limit per dependency; work over the limit rejected | Resilience | 2 | planned |
 | Retry with backoff and jitter | O | P1 | a schedule of delays from a seed; retry only what is safe to retry | Resilience | 2 | planned |
 | Retry budget | O | P1 | retries as a share of first attempts over a window | Resilience | 2 | planned |
-| Deadline and cancellation | O | P1 | a deadline in the envelope, checked at each hop | Envelope | 1 | planned |
+| Deadline and cancellation | O | P1 | a deadline in the envelope, checked at each hop | Envelope | 1 | covered |
 | Rate limiting, load shedding | O | P1 | a token bucket; lowest-priority work shed first | Resilience | 2 | planned |
 | Bounded queues, backpressure | M | P0 | bounded connections and their overflow policies | FBP | 5 | FBP |
 
@@ -193,9 +193,9 @@ microservices' requirements of each are visible
 
 ## Counts
 
-| Group | Rows | Covered | Planned | FBP | Later |
-| ----- | ---- | ------- | ------- | --- | ----- |
-| Richardson (with additions) | 65 | 1 | 46 | 2 | 16 |
-| Progressive deployment | 8 | 6 | 2 | 0 | 0 |
-| Enterprise Integration Patterns | 6 | 0 | 4 | 2 | 0 |
-| Morrison's FBP | 10 | 0 | 0 | 10 | 0 |
+| Group | Rows | Covered | Partly | Planned | FBP | Later |
+| ----- | ---- | ------- | ------ | ------- | --- | ----- |
+| Richardson (with additions) | 65 | 3 | 1 | 43 | 2 | 16 |
+| Progressive deployment | 8 | 6 | 0 | 2 | 0 | 0 |
+| Enterprise Integration Patterns | 6 | 0 | 0 | 4 | 2 | 0 |
+| Morrison's FBP | 10 | 0 | 0 | 0 | 10 | 0 |

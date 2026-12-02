@@ -1,0 +1,13 @@
+first try
+  call 11 for domain    key 11: ok               card charged
+  call 12 for domain    key 12: timeout          card charged
+  call 13 for domain    key 13: transport failure
+  call 14 for domain    key 14: rejected         
+  call 15 for heartbeat key 15: ok               
+  call 16 for shadow    key 16: unknown          
+retries, the same keys
+  call 21 for domain    key 12: ok               
+  call 22 for domain    key 13: ok               card charged
+  call 23 for shadow    key 16: ok               
+keys Payments has seen: 11 12 14 15 16 13
+cards charged: 3

@@ -1,6 +1,6 @@
 number = 7
 slug = "envelope"
-status = "pending"
+status = "in-progress"
 description = "libs/Envelope (alias tx:): the transaction envelope as columns (transaction i..."
 role = "production"
 context_files = []

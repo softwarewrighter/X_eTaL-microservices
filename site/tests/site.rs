@@ -89,6 +89,10 @@ fn cross_reference() {
     assert!(used_by(rollout, "d_ecide").contains(&Place::Simulator));
     // Rollout's t_imeline is built on its own r_un.
     assert!(used_by(rollout, "r_un").contains(&Place::Source("Rollout")));
+    // Envelope's c_hild stamps its fields with s_et; its demo calls a_ccept.
+    let envelope = library("Envelope").unwrap();
+    assert!(used_by(envelope, "s_et").contains(&Place::Source("Envelope")));
+    assert!(used_by(envelope, "a_ccept").contains(&Place::Demo("Envelope", "checkout")));
     // An export's definition alone is not a use.
     assert!(!used_by(library("Topology").unwrap(), "p_aths").contains(&Place::Source("Topology")));
 }

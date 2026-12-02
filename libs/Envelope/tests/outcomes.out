@@ -1,0 +1,15 @@
+1 2 3 4 5
+ok: the five outcomes
+ok: an answer exactly at the deadline is in time
+ok: a request that never arrived has no answer to wait for
+ok: deadlines one per call
+ok: not idempotent: only a transport failure is retried
+ok: idempotent: a timeout and an unknown outcome too
+ok: a payment only for the domain transaction
+ok: a read for every class
+ok: one flag per envelope: the heartbeat's payment is refused
+ok: a retry in the same batch is processed once
+ok: the keys seen
+ok: a key seen in an earlier batch is a duplicate
+ok: and the new one is remembered
+ok: nothing seen, nothing repeated: all processed
