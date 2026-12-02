@@ -69,7 +69,11 @@ for the dependent repositories' pins to move): every baseline and doc
 example the same; X_eTaL-FBP stays at `45af750`. X_eTaL-FBP moved to
 `e52c497` the same day (the user: its pin moved to X_eTaL `bcdd353`,
 and its ask X2 landed, Packets using `w_ithout` and `e_nlist`): every
-baseline and doc example the same.
+baseline and doc example the same. X_eTaL-libraries moved to `1973e9b`
+on 2026-12-01, between steps 7 and 8 (the user), its own X_eTaL pin
+now `bcdd353` like this one's: every baseline, doc example and the
+site's tests the same (its only change used here, Random's private
+`r_ound`, renamed from `round_`, is inside `r:p_hilox`).
 
 **M2. The four planes.** Specification (contracts, topology, policies,
 deployment), control (discovery, routing, deployment, health), data
