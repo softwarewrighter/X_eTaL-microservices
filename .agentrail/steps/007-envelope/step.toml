@@ -1,9 +1,10 @@
 number = 7
 slug = "envelope"
-status = "in-progress"
+status = "completed"
 description = "libs/Envelope (alias tx:): the transaction envelope as columns (transaction i..."
 role = "production"
 context_files = []
 created_at = "2026-11-25T16:19:32"
+completed_at = "2026-12-01T17:38:03"
 task_type = "library"
-commits = []
+commits = ["4b667b20ce769b9af516d82ef03c6d4e63f7ac20"]
