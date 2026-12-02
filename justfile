@@ -92,7 +92,7 @@ pages:
 serve-pages port="8491":
     scripts/serve-pages.sh "$1"
 
-# Publish pages/ as the gh-pages branch's only commit (the live site); needs a clean work tree
+# Build the site from HEAD and publish it as the gh-pages branch's only commit (the live site); needs a clean work tree
 publish-pages:
     scripts/publish-pages.sh
 

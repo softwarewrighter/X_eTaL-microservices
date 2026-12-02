@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Adapted from X_eTaL-games' scripts/publish-pages.sh.
-# Publish the built site: pages/ (built by just pages, which the gate
-# runs) becomes the only commit of the gh-pages branch, which GitHub
-# Pages serves. The branch is replaced on every publish (no history),
+# Publish the site: pages/, built here from HEAD first
+# (scripts/build-pages.sh, so it never sends an older build), becomes
+# the only commit of the gh-pages branch, which GitHub Pages serves. The branch is replaced on every publish (no history),
 # so built files never accumulate in git; main never tracks pages/.
 # Refuses when the work tree has uncommitted changes, so a published
 # site always matches a commit of main.
@@ -12,7 +12,8 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 git diff --quiet HEAD -- || { echo "publish: commit your changes first (the site must match a commit)" >&2; exit 1; }
-[ -f pages/index.html ] || { echo "publish: no pages/ (just pages first)" >&2; exit 1; }
+"$root/scripts/build-pages.sh"
+[ -f pages/index.html ] || { echo "publish: the build made no pages/index.html" >&2; exit 1; }
 head="$(git rev-parse --short HEAD)"
 xetal="$(cut -c1-7 XETAL_COMMIT)"
 index="$(mktemp)"; rm -f "$index"
