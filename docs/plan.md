@@ -73,7 +73,14 @@ baseline and doc example the same. X_eTaL-libraries moved to `1973e9b`
 on 2026-12-01, between steps 7 and 8 (the user), its own X_eTaL pin
 now `bcdd353` like this one's: every baseline, doc example and the
 site's tests the same (its only change used here, Random's private
-`r_ound`, renamed from `round_`, is inside `r:p_hilox`).
+`r_ound`, renamed from `round_`, is inside `r:p_hilox`). X_eTaL-FBP moved to
+`a0ab7ab` the same day, after step 8 (the user): its saga 1 complete
+(Connections, Packets, Networks with the `n_etwork<` notation, the
+Scheduler, Components, Explorer) and substreams, on X_eTaL `bcdd353`
+like this one; every baseline, doc example and the site's tests the
+same. Its `docs/interface.md` says what may be relied on and is the
+ledger of its interface changes, read here at each pin move; the asks
+it answers are recorded in `docs/xetal-FBP-asks.md`.
 
 **M2. The four planes.** Specification (contracts, topology, policies,
 deployment), control (discovery, routing, deployment, health), data
