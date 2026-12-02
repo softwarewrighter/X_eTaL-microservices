@@ -212,7 +212,10 @@ regrouped by what can be built before X_eTaL-FBP delivers.
       columns, calls and retries, deadlines, the five classes and
       outcomes, the retry rule, the effect guard, the idempotent
       consumer).
-   8. `health`: libs/Health, heartbeats and the five levels.
+   8. `health`: libs/Health, heartbeats and the five levels (done
+      2026-12-01: the levels, interleaving, probes, heartbeat envelopes,
+      verdicts, window summaries per service and per path, the
+      assessment of the last two levels).
    9. `xetal-bump-bcdd353`: the X_eTaL pin move of 2026-11-29, recorded
       as a step by the session that made it.
    10. `poc`: `demos/service-deployment`, the research's first proof of

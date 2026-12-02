@@ -1,0 +1,17 @@
+ok: a heartbeat a second, after the domain arrival at the same moment
+ok: domain 1, heartbeat 2
+ok: the domain transactions are all still there, in order
+ok: probes in turn
+ok: class heartbeat
+ok: due 300 ms after they are sent
+ok: they never pay
+ok: they still read
+1 1 2 3 4 4
+ok: pass, pass, slow, wrong, missing, missing
+ok: a wrong answer is wrong even when slow
+3 1 1 0 1
+3 1 0 1 1
+ok: path 1: one pass, one slow, one missing
+ok: path 2: one pass, one wrong, one missing
+ok: the window leaves out what is outside it
+ok: the end is not in the window

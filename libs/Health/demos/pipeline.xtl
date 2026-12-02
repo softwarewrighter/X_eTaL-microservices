@@ -1,0 +1,51 @@
+#!/usr/bin/env xetal
+## A minute of an order path, Gateway -> Pricing -> Orders, with a
+## domain transaction every 400 ms and a heartbeat every second between
+## them: three known synthetic orders in turn, whose prices are known
+## (120, 75, 200). Every process stays alive, ready and connected the
+## whole time, so ordinary health checks see nothing. The heartbeats
+## see more: at 30 s a new Pricing version prices the second order
+## wrong; from 45 s Orders slows down, and at 56 s two replies are lost.
+## Run with "just demo Health pipeline".
+
+"hl:" u_se< "Health"
+"tx:" u_se< "Envelope"
+"t:" u_se< "Strings"
+names := "Gateway" "Pricing" "Orders"
+levels := "not alive" "alive" "ready" "connected" "path healthy" "semantically healthy"
+
+(times, classes) := 1000 hl:i_nterleave 400 * r_ange 149
+at := (classes = tx:Heartbeat) r_eplicate times
+n := t_ally at
+probes := 3 hl:p_robe r_ange n
+expected := 120 75 200
+# What each service did with each heartbeat (1 right, 0 wrong; latency in ms).
+pricingRight := n_ot (at >= 30000) * probes = 2
+ordersSlow := (at >= 45000) * at < 56000
+lost := (at >= 56000) * at < 58000
+latency := 40 + 140 * ordersSlow
+outcome := tx:Ok + (tx:Unknown - tx:Ok) * lost
+answer := (probes s_elect expected) + 5 * n_ot pricingRight
+v := (expected, 100) hl:v_erify (probes, outcome, answer * n_ot lost, latency * n_ot lost)
+"heartbeats sent: " c_at f_ormat n
+"domain transactions: " c_at f_ormat '+ r_/ classes = tx:Domain
+
+## u:l_ine w: window w (of 10 s): the path's summary and the level it reaches.
+u:l_ine := { w ->
+  from := 10000 * w - 1
+  s := (1, from, from + 10000) hl:s_ummary (n r_eshape 1, at, v)
+  lv := f_irst hl:l_evel 1 5 r_eshape 1 1 1 c_at 1 s_elect 0.1 hl:a_ssess s
+  r := 1 s_elect s
+  "  " c_at (2 t:p_adLeft f_ormat 10 * w - 1) c_at "-" c_at (2 t:p_adLeft f_ormat 10 * w) c_at " s: " c_at (f_ormat 1 s_elect r) c_at " heartbeats, pass " c_at (2 t:p_adLeft f_ormat 2 s_elect r) c_at ", slow " c_at (f_ormat 3 s_elect r) c_at ", wrong " c_at (f_ormat 4 s_elect r) c_at ", missing " c_at (f_ormat 5 s_elect r) c_at " -> " c_at d_isclose (1 + lv) s_elect levels
+}
+"the path, a window of 10 s at a time:"
+"\n" t:j_oin '{ w -> u:l_ine w } m_ap r_ange 6
+
+# Per service over the minute: each hop's own verdict (Gateway always
+# passes; Pricing is wrong when it is; Orders is slow or loses replies).
+hop := 3 r_eplicate r_ange n
+keys := (3 * n) r_eshape 1 2 3
+vs := o_\ (3 c_at n) r_eshape (n r_eshape hl:Pass) c_at (hl:Pass + 2 * n_ot pricingRight) c_at hl:Pass + ordersSlow + 3 * lost
+per := (3, 0, 61000) hl:s_ummary (keys, hop s_elect at, (3 * n) r_eshape vs)
+"per service over the minute (heartbeats, pass, slow, wrong, missing):"
+"\n" t:j_oin '{ i -> "  " c_at (8 t:p_adRight d_isclose i s_elect names) c_at f_ormat i s_elect per } m_ap 1 2 3

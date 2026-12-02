@@ -1,0 +1,142 @@
+## Health: whether a service, and a path through services, is healthy
+## -- the five levels (liveness, readiness, dependency, path, semantic),
+## heartbeat transactions interleaved with the domain workload, each a
+## known input with an expected output, their verification (correct and
+## in time) and a health summary over a window per service or per path.
+## Import it with an alias of your choice: "hl:" u_se< "Health".
+## Put libs/Health/src on XETAL_PATH ("just path"); the reference is libs/Health/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## A process that runs is not a business transaction that completes:
+## the last two levels are tested by heartbeats, synthetic transactions
+## that go through the same services and code as domain ones (Envelope's
+## class tx:Heartbeat, whose irreversible effects its guard refuses).
+## Times are whole milliseconds of the simulation's clock.
+
+"tx:" u_se< "Envelope"
+
+### Levels
+
+## Liveness: the process is running.
+l:Liveness := 1
+
+## Readiness: it can accept a transaction.
+l:Readiness := 2
+
+## Dependency health: it can reach what it calls.
+l:Dependency := 3
+
+## Path health: a heartbeat traverses the path in time.
+l:Path := 4
+
+## Semantic health: the path gives the right answer.
+l:Semantic := 5
+
+## checks l_evel: the level each service reaches: checks is a matrix,
+## a row per service and a column per level (1 passed, 0 failed), and a
+## level counts only when every level below it passed too (0 when not
+## even alive).
+## >> "hl:" u_se< "Health"
+## >> hl:l_evel 3 5 r_eshape 1 1 1 1 0  1 1 0 1 1  0 1 1 1 1
+## 4 2 0
+l:l_evel := { checks -> '+ r_/_2 '* s_\_2 checks }
+
+### Verdicts on a heartbeat
+
+## Correct and in time.
+l:Pass := 1
+
+## Correct, but slower than its budget.
+l:Slow := 2
+
+## Answered in time or not, but wrong.
+l:Wrong := 3
+
+## No answer: Envelope's outcome was not tx:Ok.
+l:Missing := 4
+
+### Heartbeats
+
+## interval i_nterleave times: the domain transactions arriving at
+## times (in order), with a heartbeat every interval from time interval
+## up to the last arrival: (times', classes'), merged in time order, a
+## heartbeat after a domain transaction arriving at the same moment;
+## classes are tx:Domain and tx:Heartbeat.
+## >> "hl:" u_se< "Health"
+## >> 100 hl:i_nterleave 30 90 100 170 250
+## (30 90 100 100 170 200 250, 1 1 1 2 1 2 1)
+l:i_nterleave := { interval times ->
+  last := (t_ally times) s_elect times
+  beats := interval * r_ange f_loor (f_loat last) / f_loat interval
+  all := times c_at beats
+  classes := ((t_ally times) r_eshape tx:Domain) c_at (t_ally beats) r_eshape tx:Heartbeat
+  o := g_rade (2 * all) + classes = tx:Heartbeat
+  (o s_elect all, o s_elect classes)
+}
+
+## p p_robe k: which of p known inputs each of heartbeats k uses, in
+## turn (1 to p), so that every probe is sent equally often.
+## >> "hl:" u_se< "Health"
+## >> 3 hl:p_robe r_ange 7
+## 1 2 3 1 2 3 1
+l:p_robe := { p k -> 1 + (k - 1) m_od p }
+
+## (schema, budget) h_eartbeats (ids, times): heartbeat envelopes, one
+## per id, sent at times, each due budget after it is sent.
+## >> "hl:" u_se< "Health"
+## >> "tx:" u_se< "Envelope"
+## >> tx:Deadline tx:f_ield (1, 50) hl:h_eartbeats (8 9, 100 200)
+## 150 250
+l:h_eartbeats := { (schema, budget) (ids, times) ->
+  (tx:Heartbeat, schema, times + budget) tx:s_tart ids
+}
+
+## (expected, budget) v_erify (probes, outcomes, answers, latencies):
+## each heartbeat's verdict: hl:Missing when its outcome was not tx:Ok,
+## hl:Wrong when its answer is not the expected answer of its probe
+## (expected has one per probe), hl:Slow when it took longer than the
+## budget, else hl:Pass.
+## >> "hl:" u_se< "Health"
+## >> (10 20, 50) hl:v_erify (1 2 1 2, 1 1 1 4, 10 20 11 0, 30 60 30 0)
+## 1 2 3 4
+l:v_erify := { (expected, budget) (probes, outcomes, answers, latencies) ->
+  missing := outcomes != tx:Ok
+  wrong := (n_ot missing) * answers != probes s_elect expected
+  slow := (n_ot missing + wrong) * latencies > budget
+  l:Pass + slow + (2 * wrong) + 3 * missing
+}
+
+### Summaries
+
+## (k, from, to) s_ummary (keys, times, verdicts): a row per key (a
+## service or a path, 1 to k) of the heartbeats in the window from <=
+## time < to: how many, then how many of each verdict (pass, slow,
+## wrong, missing).
+## >> "hl:" u_se< "Health"
+## >> (2, 0, 100) hl:s_ummary (1 1 2 2 1, 10 20 30 40 150, 1 3 1 2 4)
+## 2 1 0 1 0
+## 2 1 1 0 0
+l:s_ummary := { (k, from, to) (keys, times, verdicts) ->
+  inside := (times >= from) * times < to
+  key := (r_ange k) '= t_able keys
+  c_ount := { m -> '+ r_/_2 key * (s_hape key) r_eshape inside * m }
+  cols := (c_ount 1) c_at (c_ount verdicts = 1) c_at (c_ount verdicts = 2) c_at (c_ount verdicts = 3) c_at c_ount verdicts = 4
+  o_\ (5 c_at k) r_eshape cols
+}
+
+## limit a_ssess summary: each key's path and semantic checks (1 or 0),
+## a row each, for hl:l_evel's last two columns: the path passes when
+## there were heartbeats and at most limit of them (a share) went
+## missing or slow; semantic when, besides, none was wrong.
+## >> "hl:" u_se< "Health"
+## >> 0.1 hl:a_ssess 3 5 r_eshape 10 10 0 0 0  10 8 2 0 0  10 9 0 1 0
+## 1 1
+## 0 0
+## 1 0
+l:a_ssess := { limit summary ->
+  n := 1 s_elect_2 summary
+  bad := (3 s_elect_2 summary) + 5 s_elect_2 summary
+  path := (n > 0) * (f_loat bad) <= limit * f_loat n
+  semantic := path * 0 = 4 s_elect_2 summary
+  o_\ (2 c_at t_ally n) r_eshape path c_at semantic
+}

@@ -54,8 +54,9 @@ New. The plan, the architecture decisions and the roadmap are in
 | [Balance](libs/Balance/) | `lb:` | which instance gets the next request: weighted least cost over measurements, round robin, smooth weighted round robin, least outstanding, power of two choices, consistent hashing; how a workload spreads |
 | [Rollout](libs/Rollout/) | `ro:` | which version gets a transaction: traffic split, stable A/B cohorts, shadow, canary and blue/green policies, and the rollback decision with a minimum sample and hysteresis |
 | [Envelope](libs/Envelope/) | `tx:` | what travels with a transaction and what can come back: the envelope as columns (ids, trace, class, deadline, idempotency key, routing epoch, cohort), calls and retries, deadlines, the five typed outcomes and when to retry, the effect guard, the idempotent consumer |
+| [Health](libs/Health/) | `hl:` | whether a service and a path are healthy: the five levels (liveness, readiness, dependency, path, semantic), heartbeats interleaved with the domain workload, their verification against known answers and budgets, summaries per service and per path over a window |
 
-Planned: Health, then Resilience,
+Planned: Resilience,
 Messaging, Sagas, Events, Trace ([`docs/plan.md`](docs/plan.md),
 "Libraries").
 

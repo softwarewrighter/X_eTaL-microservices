@@ -1,0 +1,17 @@
+ok: the levels in order
+ok: all passed
+ok: not alive: nothing counts
+ok: alive, not ready
+ok: a dependency down hides a passing path
+ok: traverses, wrong answer
+ok: one row per service
+1 1
+1 1
+0 0
+1 0
+0 0
+ok: 10 % slow or missing is within a 10 % limit
+ok: 20 % is not
+ok: one wrong answer fails the semantic level
+ok: no heartbeats in the window: no evidence, not healthy
+ok: the levels the five reach

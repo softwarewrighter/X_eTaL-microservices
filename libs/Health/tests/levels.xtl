@@ -1,0 +1,24 @@
+#!/usr/bin/env xetal
+# Health's five levels, checked with Check: a level counts only when
+# every level below it passed, and the last two come from heartbeats
+# (hl:a_ssess over a summary). Run with "just run-lib Health levels".
+"hl:" u_se< "Health"
+"ch:" u_se< "Check"
+"the levels in order" ch:t_est 1 2 3 4 5 ch:i_s hl:Liveness c_at hl:Readiness c_at hl:Dependency c_at hl:Path c_at hl:Semantic
+"all passed" ch:t_est 5 ch:i_s f_irst hl:l_evel 1 5 r_eshape 1
+"not alive: nothing counts" ch:t_est 0 ch:i_s f_irst hl:l_evel 1 5 r_eshape 0 1 1 1 1
+"alive, not ready" ch:t_est 1 ch:i_s f_irst hl:l_evel 1 5 r_eshape 1 0 1 1 1
+"a dependency down hides a passing path" ch:t_est 2 ch:i_s f_irst hl:l_evel 1 5 r_eshape 1 1 0 1 1
+"traverses, wrong answer" ch:t_est 4 ch:i_s f_irst hl:l_evel 1 5 r_eshape 1 1 1 1 0
+"one row per service" ch:t_est 5 4 3 ch:i_s hl:l_evel 3 5 r_eshape 1 1 1 1 1  1 1 1 1 0  1 1 1 0 1
+# A summary: heartbeats, pass, slow, wrong, missing.
+s := 5 5 r_eshape 10 10 0 0 0  10 9 1 0 0  10 8 1 0 1  10 9 0 1 0  0 0 0 0 0
+a := 0.1 hl:a_ssess s
+a
+"10 % slow or missing is within a 10 % limit" ch:t_est 1 1 ch:i_s 2 s_elect a
+"20 % is not" ch:t_est 0 0 ch:i_s 3 s_elect a
+"one wrong answer fails the semantic level" ch:t_est 1 0 ch:i_s 4 s_elect a
+"no heartbeats in the window: no evidence, not healthy" ch:t_est 0 0 ch:i_s 5 s_elect a
+# The process checks and the heartbeat checks side by side.
+up := 5 3 r_eshape 1
+"the levels the five reach" ch:t_est 5 5 3 4 3 ch:i_s hl:l_evel o_\ 5 5 r_eshape (o_\ up) c_at o_\ a

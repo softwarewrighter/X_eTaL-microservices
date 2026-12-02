@@ -1,0 +1,16 @@
+l:Liveness : Int
+l:Readiness : Int
+l:Dependency : Int
+l:Path : Int
+l:Semantic : Int
+l:l_evel : Num a => a -> a
+l:Pass : Int
+l:Slow : Int
+l:Wrong : Int
+l:Missing : Int
+l:i_nterleave : Int -> Int -> (Int, Int)
+l:p_robe : Int -> Int -> Int
+l:h_eartbeats : (Int, Int) -> (Int, Int) -> Int
+l:v_erify : (Eq a, Ord b) => (a, b) -> (Int, Int, a, b) -> Int
+l:s_ummary : (Ord a, Num b) => (Int, a, a) -> (Int, a, b) -> Int
+l:a_ssess : Num a => Float -> a -> Int

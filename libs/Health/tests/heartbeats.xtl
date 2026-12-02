@@ -1,0 +1,33 @@
+#!/usr/bin/env xetal
+# Health's heartbeats, checked with Check: interleaved with the domain
+# workload, known inputs in turn, envelopes of class heartbeat (so
+# Envelope's guard refuses their irreversible effects), verdicts and
+# summaries over windows. Run with "just run-lib Health heartbeats".
+"hl:" u_se< "Health"
+"tx:" u_se< "Envelope"
+"ch:" u_se< "Check"
+(times, classes) := 1000 hl:i_nterleave 200 900 1000 1500 2600 3000
+"a heartbeat a second, after the domain arrival at the same moment" ch:t_est 200 900 1000 1000 1500 2000 2600 3000 3000 ch:i_s times
+"domain 1, heartbeat 2" ch:t_est 1 1 1 2 1 2 1 1 2 ch:i_s classes
+"the domain transactions are all still there, in order" ch:t_est 200 900 1000 1500 2600 3000 ch:i_s (classes = tx:Domain) r_eplicate times
+at := (classes = tx:Heartbeat) r_eplicate times
+"probes in turn" ch:t_est 1 2 1 ch:i_s 2 hl:p_robe r_ange t_ally at
+hb := (1, 300) hl:h_eartbeats (90 91 92, at)
+"class heartbeat" ch:t_est 2 2 2 ch:i_s tx:Class tx:f_ield hb
+"due 300 ms after they are sent" ch:t_est 1300 2300 3300 ch:i_s tx:Deadline tx:f_ield hb
+"they never pay" ch:t_est 0 0 0 ch:i_s 1 tx:g_uard hb
+"they still read" ch:t_est 1 1 1 ch:i_s 0 tx:g_uard hb
+# Verdicts: expected answers 120 and 75 for probes 1 and 2; a 100 ms budget.
+v := (120 75, 100) hl:v_erify (1 2 1 2 1 2, 1 1 1 1 4 3, 120 75 120 80 0 0, 40 40 140 40 0 0)
+v
+"pass, pass, slow, wrong, missing, missing" ch:t_est 1 1 2 3 4 4 ch:i_s v
+"a wrong answer is wrong even when slow" ch:t_est hl:Wrong ch:i_s (120 75, 100) hl:v_erify (2, 1, 120, 500)
+# A summary of two paths over windows of a second.
+keys := 1 2 1 2 1 2
+when := 100 200 1100 1200 2100 2200
+s := (2, 0, 3000) hl:s_ummary (keys, when, v)
+s
+"path 1: one pass, one slow, one missing" ch:t_est 3 1 1 0 1 ch:i_s 1 s_elect s
+"path 2: one pass, one wrong, one missing" ch:t_est 3 1 0 1 1 ch:i_s 2 s_elect s
+"the window leaves out what is outside it" ch:t_est 1 1 0 0 0 ch:i_s 1 s_elect (2, 0, 1000) hl:s_ummary (keys, when, v)
+"the end is not in the window" ch:t_est 0 0 0 0 0 ch:i_s 1 s_elect (2, 0, 100) hl:s_ummary (keys, when, v)

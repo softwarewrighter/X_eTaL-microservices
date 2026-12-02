@@ -1,0 +1,13 @@
+heartbeats sent: 59
+domain transactions: 149
+the path, a window of 10 s at a time:
+   0-10 s: 9 heartbeats, pass  9, slow 0, wrong 0, missing 0 -> semantically healthy
+  10-20 s: 10 heartbeats, pass 10, slow 0, wrong 0, missing 0 -> semantically healthy
+  20-30 s: 10 heartbeats, pass 10, slow 0, wrong 0, missing 0 -> semantically healthy
+  30-40 s: 10 heartbeats, pass  7, slow 0, wrong 3, missing 0 -> path healthy
+  40-50 s: 10 heartbeats, pass  3, slow 4, wrong 3, missing 0 -> connected
+  50-60 s: 10 heartbeats, pass  1, slow 4, wrong 3, missing 2 -> connected
+per service over the minute (heartbeats, pass, slow, wrong, missing):
+  Gateway 59 59 0 0 0
+  Pricing 59 49 0 10 0
+  Orders  59 46 11 0 2

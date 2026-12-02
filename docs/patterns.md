@@ -137,9 +137,9 @@ optional), adjusted where noted.
 | Audit logging | R | P1 | an append-only record of business actions | Events | 3 | planned |
 | Distributed tracing | R | P1 | spans with parent ids to a trace; the critical path | Trace | 4 | planned |
 | Exception tracking | R | P1 | failures grouped by service and version | Trace | 4 | planned |
-| Health check API | R | P1 | liveness and readiness | Health | 1 | planned |
+| Health check API | R | P1 | liveness and readiness | Health | 1 | partly |
 | Log deployments and changes | R | P1 | deployment events beside the metrics they explain | Rollout, Trace | 4 | planned |
-| In-band heartbeat transactions | O | P1 | synthetic transactions along the domain paths, path and semantic health | Health | 1 | planned |
+| In-band heartbeat transactions | O | P1 | synthetic transactions along the domain paths, path and semantic health | Health | 1 | covered |
 
 ## Richardson: UI composition
 
@@ -195,7 +195,7 @@ microservices' requirements of each are visible
 
 | Group | Rows | Covered | Partly | Planned | FBP | Later |
 | ----- | ---- | ------- | ------ | ------- | --- | ----- |
-| Richardson (with additions) | 65 | 3 | 1 | 43 | 2 | 16 |
+| Richardson (with additions) | 65 | 4 | 2 | 41 | 2 | 16 |
 | Progressive deployment | 8 | 6 | 0 | 2 | 0 | 0 |
 | Enterprise Integration Patterns | 6 | 0 | 0 | 4 | 2 | 0 |
 | Morrison's FBP | 10 | 0 | 0 | 0 | 10 | 0 |

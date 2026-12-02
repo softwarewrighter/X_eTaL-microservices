@@ -34,7 +34,7 @@ include!(concat!(env!("OUT_DIR"), "/catalog.rs"));
 
 /// The libraries in the order they build on each other, as the README
 /// lists them (a test requires every library to be here once).
-pub const ORDER: &[&str] = &["Topology", "Balance", "Rollout", "Envelope"];
+pub const ORDER: &[&str] = &["Topology", "Balance", "Rollout", "Envelope", "Health"];
 
 /// The library named `name`.
 pub fn library(name: &str) -> Option<&'static Library> {
@@ -80,7 +80,9 @@ fn uses(text: &str, name: &str, own: bool) -> usize {
                 let before = &rest[..i];
                 let after = &rest[i + name.len()..];
                 let bounded = after.chars().next().map_or(true, |c| !(c.is_alphanumeric() || c == '_' || c == '?' || c == '!'));
-                let qualified = before.ends_with(':') && (own || !before.ends_with("l:") && !before.ends_with("h:"));
+                // `l:name` and `h:name` (bare, not the end of an alias such as `hl:`) are this file's own names.
+                let local = |p: &str| before.strip_suffix(p).is_some_and(|b| !b.ends_with(|c: char| c.is_alphanumeric() || c == '_'));
+                let qualified = before.ends_with(':') && (own || !local("l:") && !local("h:"));
                 if bounded && qualified {
                     n += 1;
                 }

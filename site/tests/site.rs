@@ -93,6 +93,9 @@ fn cross_reference() {
     let envelope = library("Envelope").unwrap();
     assert!(used_by(envelope, "s_et").contains(&Place::Source("Envelope")));
     assert!(used_by(envelope, "a_ccept").contains(&Place::Demo("Envelope", "checkout")));
+    // Health builds heartbeats with Envelope's s_tart.
+    assert!(used_by(envelope, "s_tart").contains(&Place::Source("Health")));
+    assert!(used_by(library("Health").unwrap(), "s_ummary").contains(&Place::Demo("Health", "pipeline")));
     // An export's definition alone is not a use.
     assert!(!used_by(library("Topology").unwrap(), "p_aths").contains(&Place::Source("Topology")));
 }

@@ -115,4 +115,4 @@ nothing.
 - Ids and keys are Ints here; text or UUID keys would need a column of
   boxes or a hash of them (Balance's `lb:h_ash`).
 - The seen-set grows without bound; a real consumer keeps keys for a
-  retention window (Messaging, saga 2).
+  retention window (Messaging, a later library).
