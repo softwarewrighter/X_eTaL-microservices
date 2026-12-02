@@ -1,0 +1,11 @@
+{
+  "task_type": "demo",
+  "state": {
+    "number": 8,
+    "step": "health"
+  },
+  "action": "wrote library, doc examples, Check tests, demo; blessed and reviewed baselines; site ORDER and test; fixed used_by alias check; just gate",
+  "result": "success",
+  "reward": 1,
+  "timestamp": "2026-12-01T20:59:44"
+}

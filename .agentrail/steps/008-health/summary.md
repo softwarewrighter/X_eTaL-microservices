@@ -1,0 +1,1 @@
+libs/Health (hl:) on Envelope: five levels and l_evel; i_nterleave, p_robe, h_eartbeats; verdicts and v_erify; s_ummary per key over a window; a_ssess. Tests levels, heartbeats; types; demo pipeline. Site: Health added, cross-reference alias bug fixed. Patterns: heartbeats covered, health check API partly. Commit 2147a51.

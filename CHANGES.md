@@ -13,6 +13,7 @@ X_eTaL-libraries or X_eTaL-FBP pin.
 
 ## 2026-12-01
 
+- `chore` saga step health complete
 - `lib` Health (`hl:`, step health), on Envelope: the five levels as codes and `l_evel` (a level counts only when every level below passed); heartbeats: `i_nterleave` (a heartbeat every interval among the domain arrivals), `p_robe` (known inputs in turn), `h_eartbeats` (Envelope heartbeat envelopes with a budget); verdicts pass, slow, wrong, missing and `v_erify`; `s_ummary` over a window per key (service or path) and `a_ssess` (the path and semantic checks from a summary, no heartbeats meaning no evidence). Tests `levels.xtl` and `heartbeats.xtl` (Check), the pinned types, demo `pipeline.xtl` (a minute of Gateway -> Pricing -> Orders: every process up while heartbeats find a wrong price, then a slow service and lost replies; per service, which one). On the live demo. `docs/patterns.md`: in-band heartbeats covered, the health check API partly. Envelope's reference no longer names a saga. Fix: the live demo's cross-reference missed every use under an alias ending in `l:` (as `hl:`), taking it for a file's own `l:` name
 - `pin` XETAL_LIBRARIES_COMMIT c7e812e to 1973e9b (X_eTaL-libraries main 2026-12-01; it pins X_eTaL bcdd353, as this repository does): every baseline, doc example and site test the same
 - `fix` `scripts/publish-pages.sh` builds the site from HEAD before publishing it: it used to send whatever `pages/` held, so the publish after the Envelope commit sent the f1c3e4e build labeled b27988f
