@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>X_eTaL-microservices</title>
+  
+<script type="module">
+import init, * as bindings from '/X_eTaL-microservices/xetal-microservices-site-7538acf386787968.js';
+const wasm = await init({ module_or_path: '/X_eTaL-microservices/xetal-microservices-site-7538acf386787968_bg.wasm' });
+
+
+window.wasmBindings = bindings;
+
+
+dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
+
+</script>
+  
+  <link rel="icon" href="/X_eTaL-microservices/favicon-5b2e7fb9fe62ed88.ico" integrity="sha384-DqenffRgSJ6dHiS3YyLmNjOkedLw3if2auWsSWbR489GrcQ3iFPflkNp8jvTX+kT"/>
+  <link rel="stylesheet" href="/X_eTaL-microservices/style-884a84188dcc19e7.css" integrity="sha384-1BUX8Mrz1SfHyaQaPDlsFRGi2oo/EK42epnW33JrENk7X0lM3qWLz7WfDb5WlKhO"/>
+  <!-- JuliaMono (style.css), from jsDelivr, nothing redistributed here. -->
+  <link rel="preload" href="https://cdn.jsdelivr.net/gh/cormullion/juliamono@v0.63.2/webfonts/JuliaMono-Regular.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+<link rel="modulepreload" href="/X_eTaL-microservices/xetal-microservices-site-7538acf386787968.js" crossorigin="anonymous" integrity="sha384-WJfXcON10ojQbkAq4A4j0UxrWfYz9R6YzBXDYD6MYRTDiTEIb9ukByuqnyxTi0nD"><link rel="preload" href="/X_eTaL-microservices/xetal-microservices-site-7538acf386787968_bg.wasm" crossorigin="anonymous" integrity="sha384-Z5Gc/sk4Q9RnbVyfflEUC/4c7khI3Y/HrjrtdMYsHm9LHCk5m7X8EPQVgQLszwr0" as="fetch" type="application/wasm"></head>
+<body></body>
+</html>
