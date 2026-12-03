@@ -53,7 +53,7 @@ pub fn exports(lib: &Library) -> Vec<&'static str> {
     lib.source
         .lines()
         .filter_map(|l| l.strip_prefix("l:"))
-        .filter_map(|l| l.split(|c: char| c == ' ' || c == ':').next())
+        .filter_map(|l| l.split([' ', ':']).next())
         .filter(|n| !n.is_empty())
         .collect()
 }
@@ -79,7 +79,7 @@ fn uses(text: &str, name: &str, own: bool) -> usize {
             while let Some(i) = rest.find(name) {
                 let before = &rest[..i];
                 let after = &rest[i + name.len()..];
-                let bounded = after.chars().next().map_or(true, |c| !(c.is_alphanumeric() || c == '_' || c == '?' || c == '!'));
+                let bounded = after.chars().next().is_none_or(|c| !(c.is_alphanumeric() || c == '_' || c == '?' || c == '!'));
                 // `l:name` and `h:name` (bare, not the end of an alias such as `hl:`) are this file's own names.
                 let local = |p: &str| before.strip_suffix(p).is_some_and(|b| !b.ends_with(|c: char| c.is_alphanumeric() || c == '_'));
                 let qualified = before.ends_with(':') && (own || !local("l:") && !local("h:"));

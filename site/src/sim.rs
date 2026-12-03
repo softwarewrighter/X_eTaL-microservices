@@ -113,7 +113,7 @@ pub struct Props {
 pub fn simulator(props: &Props) -> Html {
     let settings = use_state(Settings::page13);
     let s = *settings;
-    let outcome = use_memo(s, |s| simulate(s));
+    let outcome = use_memo(s, simulate);
     let text = program(&s);
     let rendered = use_memo(text.clone(), |t| {
         Html::from_html_unchecked(AttrValue::from(format!("<pre class=\"xtl\">{}</pre>", decorated(t))))
