@@ -11,6 +11,10 @@ reordering, `release` milestone release, `chore` agentrail bookkeeping
 (step complete, saga archive), `pin` a move of the X_eTaL,
 X_eTaL-libraries or X_eTaL-FBP pin.
 
+## 2026-12-02
+
+- 18:12 `docs` CLAUDE.md: no compiler or clippy warnings before any commit or push (the user): fast checks before a commit and slow ones nightly, a test failure may be fixed forward, but `cargo build --all-targets` with no warnings and `cargo clippy --all-targets --all-features -- -D warnings` in every Rust workspace a change touches are never deferred; a warning is fixed, never silenced, and a new Rust release's warnings are fixed first.
+
 ## 2026-12-01
 
 - `pin` XETAL_FBP_COMMIT e52c497 to a0ab7ab (X_eTaL-FBP main 2026-12-01: its saga 1 complete and substreams; it pins X_eTaL bcdd353, as this repository does): every baseline, doc example and site test the same. `docs/xetal-FBP-asks.md` re-checked against its `docs/interface.md`: the network as data and the deterministic scheduler landed; packet metadata, port contracts, a connection's placement and a delivery tap (split from the scheduler ask) filed in its saga 2 and 4 plans; typed outcomes on a connection dropped (they are this repository's, Envelope's codes)
