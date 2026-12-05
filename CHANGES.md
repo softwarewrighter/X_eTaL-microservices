@@ -11,6 +11,10 @@ reordering, `release` milestone release, `chore` agentrail bookkeeping
 (step complete, saga archive), `pin` a move of the X_eTaL,
 X_eTaL-libraries or X_eTaL-FBP pin.
 
+## 2026-12-05
+
+- `pin` XETAL_COMMIT bcdd353 to 0e0787a (X_eTaL main 2026-12-05, 130 commits, among them the breaking "functions use locals", M6, which nothing here meets): every baseline, the pinned types, every doc example, the demo and the site's tests the same; no warnings; `site/Cargo.lock` follows X_eTaL's crates. X_eTaL-libraries and X_eTaL-FBP still pin bcdd353 and pass here at 0e0787a
+
 ## 2026-12-04
 
 - `fix` `scripts/check-warnings.sh` (`just warnings`) stopped at once on macOS: an empty skip list is "unbound" under `set -u` in bash 3.2; guarded. The site is clean at rustc 1.100.1

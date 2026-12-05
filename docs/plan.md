@@ -80,7 +80,13 @@ Scheduler, Components, Explorer) and substreams, on X_eTaL `bcdd353`
 like this one; every baseline, doc example and the site's tests the
 same. Its `docs/interface.md` says what may be relied on and is the
 ledger of its interface changes, read here at each pin move; the asks
-it answers are recorded in `docs/xetal-FBP-asks.md`.
+it answers are recorded in `docs/xetal-FBP-asks.md`. X_eTaL moved to `0e0787a` on
+2026-12-05, after the foundation saga (the user), 130 commits past
+`bcdd353`, including the breaking "functions use locals" (M6): nothing
+here changes a global from a function, and every baseline, the pinned
+types, every doc example, the demo and the site's tests are the same.
+X_eTaL-libraries and X_eTaL-FBP still pin `bcdd353`; their libraries
+pass here at `0e0787a`.
 
 **M2. The four planes.** Specification (contracts, topology, policies,
 deployment), control (discovery, routing, deployment, health), data
