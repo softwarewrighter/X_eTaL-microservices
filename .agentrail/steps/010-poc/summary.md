@@ -1,0 +1,1 @@
+demos/service-deployment: the research's first proof of concept as a pure seeded simulation; A -> B -> C, canary of B with Rollout cohorts, Envelope outcomes, Health heartbeats, Balance instances; three candidates: promoted, rolled back by error rate, withdrawn by heartbeats. scripts/test-demos.sh in the gate. Commit 6e98666. The foundation saga is complete.

@@ -64,7 +64,23 @@ X_eTaL-libraries pins (`8c49bd8`): Graphs and Check pass the gate there,
 and the only change here was simpler inferred types (X_eTaL's T10).
 X_eTaL-FBP first pinned at `45af750` on 2026-11-27 (it pins X_eTaL
 `04c4c84`; Connections' test and demo outputs are the same at
-`ba6406b`).
+`ba6406b`). X_eTaL moved to `bcdd353` on 2026-11-29 (the user asked
+for the dependent repositories' pins to move): every baseline and doc
+example the same; X_eTaL-FBP stays at `45af750`. X_eTaL-FBP moved to
+`e52c497` the same day (the user: its pin moved to X_eTaL `bcdd353`,
+and its ask X2 landed, Packets using `w_ithout` and `e_nlist`): every
+baseline and doc example the same. X_eTaL-libraries moved to `1973e9b`
+on 2026-12-01, between steps 7 and 8 (the user), its own X_eTaL pin
+now `bcdd353` like this one's: every baseline, doc example and the
+site's tests the same (its only change used here, Random's private
+`r_ound`, renamed from `round_`, is inside `r:p_hilox`). X_eTaL-FBP moved to
+`a0ab7ab` the same day, after step 8 (the user): its saga 1 complete
+(Connections, Packets, Networks with the `n_etwork<` notation, the
+Scheduler, Components, Explorer) and substreams, on X_eTaL `bcdd353`
+like this one; every baseline, doc example and the site's tests the
+same. Its `docs/interface.md` says what may be relied on and is the
+ledger of its interface changes, read here at each pin move; the asks
+it answers are recorded in `docs/xetal-FBP-asks.md`.
 
 **M2. The four planes.** Specification (contracts, topology, policies,
 deployment), control (discovery, routing, deployment, health), data
@@ -137,12 +153,23 @@ Patterns families and the operational additions, with its priority (P0
 to P3), the library or demo that covers it, and its status. A pattern
 is "covered" only with a tested library function or demo.
 
-**M10. Demos and pages, later.** A demo is `demos/<slug>/` with its
-program and baselines. Pages follow the siblings: built into `pages/`
-(not tracked), published as `gh-pages`; X_eTaL computes every number a
-page shows, Rust or JavaScript only lays it out. This repository's
-local port is **8491**. The first page is the Service Deployment
-Explorer (research page 71).
+**M10. Demos and pages.** A demo is a library's `demos/` program with
+its baseline. The live demo is one site in the form of X_eTaL-FBP's
+(`site/`, Rust and yew built with trunk, made from X_eTaL-FBP's site):
+every library's demos runnable and editable, its reference, source,
+types and cross-reference, X_eTaL rendered and colored by X_eTaL's own
+`xetal-view`, programs run by X_eTaL's own engine (`xetal-play`) with
+every library here, X_eTaL-FBP's and X_eTaL-libraries' in its
+in-memory store. An interactive page (the simulator) is an X_eTaL
+program (`site/simulator.xtl`) whose settings block the page's controls
+write; X_eTaL computes every number a page shows, Rust only lays it
+out. The program has a golden (`site/golden/`), and the site's native
+tests run every demo and the simulator through the browser's engine;
+both are in the gate. `just pages` builds `pages/` (not tracked),
+published as `gh-pages`, which GitHub Pages deploys. This repository's local port is **8491**. The
+first page is the progressive deployment simulator (research pages 12
+and 13); the Service Deployment Explorer (page 71) follows the proof of
+concept.
 
 ## Libraries (planned)
 
@@ -183,14 +210,30 @@ regrouped by what can be built before X_eTaL-FBP delivers.
       2026-11-29: split, shadow, cohorts, canary and blue/green
       policies, the decision with a minimum sample, a threshold,
       hysteresis and a final rollback).
-   6. `envelope`: libs/Envelope, typed outcomes and the effect guard.
-   7. `health`: libs/Health, heartbeats and the five levels.
-   8. `poc`: `demos/service-deployment`, the research's first proof of
+   6. `simulator-page`: the first live page, the research's progressive
+      deployment simulator (pages 12 and 13), moved ahead of saga 6 by
+      the user on 2026-11-29 (done 2026-11-29; on 2026-12-01 the pages became one site in the
+      form of X_eTaL-FBP's, `site/`).
+   7. `envelope`: libs/Envelope, typed outcomes and the effect guard
+      (done 2026-12-01: the envelope as an n by 10 matrix with named
+      columns, calls and retries, deadlines, the five classes and
+      outcomes, the retry rule, the effect guard, the idempotent
+      consumer).
+   8. `health`: libs/Health, heartbeats and the five levels (done
+      2026-12-01: the levels, interleaving, probes, heartbeat envelopes,
+      verdicts, window summaries per service and per path, the
+      assessment of the last two levels).
+   9. `xetal-bump-bcdd353`: the X_eTaL pin move of 2026-11-29, recorded
+      as a step by the session that made it.
+   10. `poc`: `demos/service-deployment`, the research's first proof of
       concept (page 28): services A -> B -> C, two versions of B (one
       slower or sometimes wrong), a mixed workload of domain and
       heartbeat transactions, latency, throughput and correctness
       measured, the bad version withdrawn automatically. A pure,
-      seeded simulation at the level of service calls.
+      seeded simulation at the level of service calls (done 2026-12-04:
+      three candidates for B, one promoted, one withdrawn by Rollout's
+      error rate, one by Health's heartbeats; `scripts/test-demos.sh`
+      in the gate). The foundation saga closed with it.
 2. **reliability**: Resilience and Messaging; fault injection in the
    simulation.
 3. **data**: Sagas and Events; orchestration and choreography on the
@@ -201,7 +244,8 @@ regrouped by what can be built before X_eTaL-FBP delivers.
    an FBP network into services (`d_eploy<`, page 53); the proof of
    concept re-hosted on FBP networks. Waits on X_eTaL-FBP.
 6. **pages**: the Service Deployment Explorer, then the load balancing,
-   topology and heartbeat explorers.
+   topology and heartbeat explorers (the deployment simulator came
+   first, in saga 1).
 7. **runtime**: the Rust chassis by asks to X_eTaL-extensions; local
    processes, then the lab's hosts.
 8. **adaptive**: replay, differential replay, distributed debugging,
@@ -214,6 +258,10 @@ regrouped by what can be built before X_eTaL-FBP delivers.
 - 2026-11-24: commit to `main` and push after every step (the user).
 - 2026-11-27: X_eTaL moved to `ba6406b` and X_eTaL-FBP pinned at
   `45af750` (the user); pins move only with the user's go-ahead.
+- 2026-11-29: X_eTaL moved to `bcdd353` (the user, for every repository
+  depending on X_eTaL); X_eTaL-FBP left at `45af750`.
+- 2026-11-29: the deployment simulator page comes before the
+  envelope, the health levels and the proof of concept (the user).
 - 2026-11-28: Balance's random draws and hash places come from
   X_eTaL-libraries' pure Philox sampling (`r:s_amples`,
   `r:s_ampleKeys`), not `r_oll!`, so a library function stays pure

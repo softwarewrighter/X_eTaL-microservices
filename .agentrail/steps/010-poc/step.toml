@@ -1,9 +1,10 @@
 number = 10
 slug = "poc"
-status = "in-progress"
+status = "completed"
 description = "demos/service-deployment: the research's first proof of concept (page 28) as ..."
 role = "production"
 context_files = []
 created_at = "2026-11-29T11:02:15"
+completed_at = "2026-12-04T19:18:38"
 task_type = "demo"
-commits = []
+commits = ["6e98666c9aff02c360f303a560c4e30795f50e9f"]
