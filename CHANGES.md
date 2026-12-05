@@ -13,6 +13,7 @@ X_eTaL-libraries or X_eTaL-FBP pin.
 
 ## 2026-12-04
 
+- `fix` `scripts/check-warnings.sh` (`just warnings`) stopped at once on macOS: an empty skip list is "unbound" under `set -u` in bash 3.2; guarded. The site is clean at rustc 1.100.1
 - `chore` saga step poc complete; the foundation saga complete
 - `demo` the research's first proof of concept (step poc), `demos/service-deployment/`: services A (squares an input array) -> B (sums it, two instances per version by Balance's round robin) -> C (validates), 100 domain transactions a second and a heartbeat a second per deployed version of B with known answers, two minutes in windows of 10 s; in window 3 a candidate B is deployed and a canary 5 25 50 100 % starts, cohorts by Rollout, outcomes by Envelope against a 200 ms deadline, heartbeats verified and leveled by Health. Three candidates: faster and correct (promoted in window 8, 85 ms against 90), stalling on 5 % of calls (rolled back by Rollout in window 5 at 4 timeouts in 142), saturating its sum at 150 (wrong answers C cannot see; withdrawn by Health's heartbeats in its first window). Random draws on their own streams, apart from Balance's hash, which picks the cohorts (sharing them made the candidate's cohort the slow draws). `scripts/test-demos.sh` (in the gate): the demos' reg-rs baselines and the lines each must show (`tests/expect.txt`); recipes `poc`, `test-demos`, `bless-demo`. README "Demos", plan (the foundation saga closes)
 
