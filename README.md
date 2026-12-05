@@ -60,6 +60,14 @@ Planned: Resilience,
 Messaging, Sagas, Events, Trace ([`docs/plan.md`](docs/plan.md),
 "Libraries").
 
+## Demos
+
+| Demo | What |
+| ---- | ---- |
+| [service-deployment](demos/service-deployment/) | the research's first proof of concept: services A -> B -> C, a canary of a new version of B among domain and heartbeat transactions, latency, throughput and correctness per version, and the bad version withdrawn automatically, by Rollout's error-rate decision or by Health's heartbeats (`just poc`) |
+
+Each library has its own demos too (`just demo Name`).
+
 ## The live demo
 
 <https://softwarewrighter.github.io/X_eTaL-microservices/>, in the same
@@ -96,6 +104,7 @@ just xetal            # clone and build X_eTaL at XETAL_COMMIT, get X_eTaL-libra
 just xetal-version    # the pins
 just eval "'+ r_/ 1 2 3"
 just test             # every library's baselines
+just test-demos       # the demos' baselines (the proof of concept)
 just gate             # everything checked before a commit
 ```
 

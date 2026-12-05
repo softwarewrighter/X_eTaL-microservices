@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run ../service-deployment.xtl"
+exit_code = 0

@@ -1,6 +1,6 @@
 number = 10
 slug = "poc"
-status = "pending"
+status = "in-progress"
 description = "demos/service-deployment: the research's first proof of concept (page 28) as ..."
 role = "production"
 context_files = []

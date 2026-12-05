@@ -1,0 +1,162 @@
+#!/usr/bin/env xetal
+## The research's first proof of concept (its page 28), as a pure,
+## seeded simulation at the level of service calls. Three trivial
+## services in a path: A transforms an input array (squares it), B
+## aggregates it (sums it), C validates and records the result. B runs
+## as two instances per version, chosen by Balance's round robin. A
+## mixed workload: 100 domain transactions a second and, per deployed
+## version of B, a heartbeat a second with a known input and answer.
+##
+## In window 3 a candidate version of B is deployed and a canary starts
+## (5 25 50 100 %, a decision every 10 s). Rollout routes each domain
+## transaction by its id to a stable cohort; Envelope types each call's
+## outcome against a 200 ms deadline; Health verifies the heartbeats.
+## The candidate is withdrawn when its error rate passes 2 % (Rollout's
+## decision, with a minimum sample of 100) or when its heartbeats find a
+## wrong answer (Health's semantic level).
+##
+## Three candidates: one faster and correct; one that stalls 250 ms on
+## 5 % of its calls (past the deadline: timeouts, which are errors);
+## one that saturates its sum at 150 (wrong, now and then, for domain
+## transactions; always for one of the heartbeats' inputs).
+## Run with "just poc".
+
+"ro:" u_se< "Rollout"
+"lb:" u_se< "Balance"
+"tx:" u_se< "Envelope"
+"hl:" u_se< "Health"
+"r:" u_se< "Random"
+"t:" u_se< "Strings"
+
+seed := 2026
+n := 1000
+windows := 12
+start := 3
+deadline := 200
+budget := 150
+c := (100, 0.02, 0.01, 1)
+schedule := 5 25 50 100
+probes := 3 4 r_eshape 1 2 3 4  2 2 2 2  9 0 9 0
+expected := 30 16 162
+
+## u:d_raws (ids, stream): one uniform draw per id, from the seed. The
+## streams here start at 11: Balance's hash, which picks the A/B
+## cohorts, draws on stream 2 of the same seed, and sharing it would
+## correlate a transaction's cohort with its latency.
+u:d_raws := { (ids, stream) ->
+  k := t_ally ids
+  seed r:s_amples o_\ (4 c_at k) r_eshape ids c_at (k r_eshape stream) c_at (2 * k) r_eshape 0
+}
+
+## u:w_indow (cand, w, p, h): window w with candidate cand (B's base
+## latency, its spread, the cap on its sum or 0 for none, the share of
+## its calls that stall 250 ms) and the rollout
+## p, h: (p', h', row), the row of what was measured.
+u:w_indow := { (cand, w, p, h) ->
+  (base2, spread2, cap, stall) := cand
+  on := w >= start
+  weights := (on * ro:w_eights p) + (n_ot on) * 100 0
+  ids := ((w - 1) * n) + r_ange n
+  version := (seed, weights) ro:c_ohort ids
+  hv := (10 r_eshape 1) c_at (10 * on) r_eshape 2
+  hk := t_ally hv
+  hprobe := hk r_eshape 3 hl:p_robe r_ange 10
+  hids := 10000000 + (100 * w) + r_ange hk
+  # Four digits from one draw per transaction: its input array.
+  ud := u:d_raws (ids, 11)
+  d_igit := { k -> (f_loor (10.0 ^ f_loat k) * ud) m_od 10 }
+  digits := o_\ (4 c_at n) r_eshape (d_igit 1) c_at (d_igit 2) c_at (d_igit 3) c_at d_igit 4
+  all := ids c_at hids
+  vers := version c_at hv
+  x := digits c_at hprobe s_elect probes
+  # A squares, B sums (the candidate saturating at its cap), C validates.
+  s := '+ r_/_2 x * x
+  lim := cap + 1000 * cap = 0
+  capped := (s * (s <= lim)) + lim * s > lim
+  answer := s + (vers = 2) * capped - s
+  accepted := (answer >= 0) * answer <= 324
+  # B's instances: round robin over the two of each version.
+  m1 := vers = 1
+  m2 := vers = 2
+  r_obin := { m -> (('+ s_\ m) + n_ot m) s_elect 1 1 lb:r_oundRobin 1 + '+ r_/ m }
+  inst := (m1 * r_obin m1) + m2 * r_obin m2
+  ub := u:d_raws (all, 13)
+  uac := u:d_raws (all, 12)
+  bLat := (m1 * 30 + f_loor 30.0 * ub) + m2 * base2 + f_loor (f_loat spread2) * ub
+  stalls := m2 * (u:d_raws (all, 14)) < stall
+  # A takes 10 to 19 ms and C 20 to 39 (from one draw); instance 2 of B 5 more.
+  lat := (10 + f_loor 10.0 * uac) + bLat + (5 * inst = 2) + 20 + (f_loor 200.0 * uac) m_od 20
+  late := lat + 250 * stalls
+  o := deadline tx:o_utcome ((t_ally all) r_eshape 1, late, accepted)
+  wrong := (o = tx:Ok) * answer != s
+  # The domain transactions, per version: count, ok, mean latency, timeouts, wrong.
+  d := r_ange n
+  s_tats := { v ->
+    m := (d s_elect vers) = v
+    k := '+ r_/ m
+    ok := '+ r_/ m * (d s_elect o) = tx:Ok
+    mean := f_loor (f_loat '+ r_/ m * d s_elect late) / f_loat k m_ax 1
+    k c_at ok c_at mean c_at ('+ r_/ m * (d s_elect o) = tx:Timeout) c_at '+ r_/ m * d s_elect wrong
+  }
+  # The heartbeats: verdicts, a summary per version, the levels.
+  hd := n + r_ange hk
+  verdicts := (expected, budget) hl:v_erify (hprobe, hd s_elect o, hd s_elect answer, hd s_elect late)
+  summary := (2, 0, 1) hl:s_ummary (hv, hk r_eshape 0, verdicts)
+  checks := 0.2 hl:a_ssess summary
+  levels := hl:l_evel o_\ 5 2 r_eshape (6 r_eshape 1) c_at 4 r_eshape o_\ checks
+  # The decision: Rollout on the candidate's domain errors, Health on its heartbeats.
+  st2 := s_tats 2
+  m := on * (f_irst st2) c_at (f_irst st2) - 2 s_elect st2
+  (p2, h2) := (c, p, h) ro:d_ecide m
+  (sched, step, state) := p2
+  running := (ro:s_tate p) = ro:Running
+  byRate := on * running * state = ro:RolledBack
+  byHealth := on * (state = ro:Running) * 5 > 2 s_elect levels
+  final := state + byHealth * ro:RolledBack - state
+  reason := byRate + 2 * byHealth
+  pass := '+ r_/_2 (1 2 '= t_able hv) * (2 c_at hk) r_eshape verdicts = hl:Pass
+  row := w c_at (2 s_elect weights) c_at (s_tats 1) c_at st2 c_at pass c_at ('+ r_/_2 1 2 '= t_able hv) c_at levels c_at final c_at reason c_at (2 lb:c_ounts (d s_elect m1) r_eplicate d s_elect inst) c_at 2 lb:c_ounts (d s_elect m2) r_eplicate d s_elect inst
+  ((sched, step, final), h2, row)
+}
+
+## u:r_un cand: the twelve windows for one candidate: a row each.
+u:r_un := { cand ->
+  (_, _, rows) := windows '{ (p, h, rows) ->
+    (p2, h2, row) := u:w_indow (cand, 1 + t_ally rows, p, h)
+    (p2, h2, rows c_at (1 c_at t_ally row) r_eshape row)
+  } p_ower (ro:n_ew schedule, 0 0 0, 0 24 r_eshape 0)
+  rows
+}
+
+states := "running" "rolled back" "promoted"
+marks := "-" "0" "1" "2" "3" "4" "5"
+reasons := "" ", withdrawn by Rollout: error rate above 2 %" ", withdrawn by Health: heartbeats below semantic health" ", withdrawn by Rollout and Health"
+
+## u:p_ad (k, x): x right-aligned in k characters.
+u:p_ad := { (k, x) -> k t:p_adLeft f_ormat x }
+
+## u:s_how (title, cand): a candidate's run, a line per window, then the
+## totals per version.
+u:s_how := { (title, cand) ->
+  rows := u:r_un cand
+  l_ine := { j ->
+    r := j s_elect rows
+    c_ol := { i -> i s_elect r }
+    "  " c_at (u:p_ad (2, c_ol 1)) c_at "  " c_at (u:p_ad (3, c_ol 2)) c_at " %  v1 " c_at (u:p_ad (4, c_ol 3)) c_at " tx " c_at (u:p_ad (3, c_ol 5)) c_at " ms " c_at (u:p_ad (2, c_ol 6)) c_at " t/o " c_at (u:p_ad (2, c_ol 7)) c_at " wrong" c_at "  v2 " c_at (u:p_ad (4, c_ol 8)) c_at " tx " c_at (u:p_ad (3, c_ol 10)) c_at " ms " c_at (u:p_ad (3, c_ol 11)) c_at " t/o " c_at (u:p_ad (2, c_ol 12)) c_at " wrong" c_at "  hb " c_at (f_ormat c_ol 13) c_at "/" c_at (f_ormat c_ol 15) c_at " " c_at (f_ormat c_ol 14) c_at "/" c_at (f_ormat c_ol 16) c_at "  level " c_at (f_ormat c_ol 17) c_at " " c_at (d_isclose (1 + ((c_ol 16) > 0) * 1 + c_ol 18) s_elect marks) c_at "  " c_at (d_isclose (c_ol 19) s_elect states) c_at d_isclose (1 + c_ol 20) s_elect reasons
+  }
+  t_otal := { (k, i) -> '+ r_/ i s_elect_2 rows }
+  v_ersion := { (v, a) ->
+    k := t_otal (0, a)
+    ok := t_otal (0, a + 1)
+    lat := '+ r_/ ((a + 2) s_elect_2 rows) * a s_elect_2 rows
+    secs := 10 * '+ r_/ 0 < a s_elect_2 rows
+    "  v" c_at (f_ormat v) c_at ": " c_at (f_ormat k) c_at " transactions, " c_at (f_ormat ok) c_at " ok (" c_at (f_ormat f_loor (f_loat ok) / f_loat secs m_ax 1) c_at " a second while it ran), mean " c_at (f_ormat f_loor (f_loat lat) / f_loat k m_ax 1) c_at " ms, " c_at (f_ormat t_otal (0, a + 3)) c_at " timeouts, " c_at (f_ormat t_otal (0, a + 4)) c_at " wrong answers returned"
+  }
+  inst := "  B's instances (round robin): v1 " c_at (f_ormat (t_otal (0, 21)) c_at t_otal (0, 22)) c_at ", v2 " c_at f_ormat (t_otal (0, 23)) c_at t_otal (0, 24)
+  title c_at "\n" c_at ("\n" t:j_oin '{ j -> l_ine j } m_ap r_ange t_ally rows) c_at "\n" c_at (v_ersion (1, 3)) c_at "\n" c_at (v_ersion (2, 8)) c_at "\n" c_at inst
+}
+
+"window, candidate weight; per version: domain transactions, mean latency, timeouts, wrong answers; heartbeats passed per version; health level per version; the rollout"
+u:s_how ("A good candidate: faster, correct", (25, 30, 0, 0.0))
+u:s_how ("A candidate that stalls: 5 % of its calls wait 250 ms, past the 200 ms deadline", (30, 30, 0, 0.05))
+u:s_how ("A wrong candidate: its sum saturates at 150", (30, 30, 150, 0.0))

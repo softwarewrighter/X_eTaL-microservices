@@ -230,7 +230,10 @@ regrouped by what can be built before X_eTaL-FBP delivers.
       slower or sometimes wrong), a mixed workload of domain and
       heartbeat transactions, latency, throughput and correctness
       measured, the bad version withdrawn automatically. A pure,
-      seeded simulation at the level of service calls.
+      seeded simulation at the level of service calls (done 2026-12-04:
+      three candidates for B, one promoted, one withdrawn by Rollout's
+      error rate, one by Health's heartbeats; `scripts/test-demos.sh`
+      in the gate). The foundation saga closed with it.
 2. **reliability**: Resilience and Messaging; fault injection in the
    simulation.
 3. **data**: Sagas and Events; orchestration and choreography on the

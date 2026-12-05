@@ -1,0 +1,49 @@
+window, candidate weight; per version: domain transactions, mean latency, timeouts, wrong answers; heartbeats passed per version; health level per version; the rollout
+A good candidate: faster, correct
+   1    0 %  v1 1000 tx  91 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 0/0  level 5 -  running
+   2    0 %  v1 1000 tx  91 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 0/0  level 5 -  running
+   3    5 %  v1  955 tx  91 ms  0 t/o  0 wrong  v2   45 tx  83 ms   0 t/o  0 wrong  hb 10/10 10/10  level 5 5  running
+   4    5 %  v1  950 tx  91 ms  0 t/o  0 wrong  v2   50 tx  85 ms   0 t/o  0 wrong  hb 10/10 10/10  level 5 5  running
+   5    5 %  v1  953 tx  90 ms  0 t/o  0 wrong  v2   47 tx  83 ms   0 t/o  0 wrong  hb 10/10 10/10  level 5 5  running
+   6   25 %  v1  753 tx  91 ms  0 t/o  0 wrong  v2  247 tx  85 ms   0 t/o  0 wrong  hb 10/10 10/10  level 5 5  running
+   7   50 %  v1  478 tx  91 ms  0 t/o  0 wrong  v2  522 tx  85 ms   0 t/o  0 wrong  hb 10/10 10/10  level 5 5  running
+   8  100 %  v1    0 tx   0 ms  0 t/o  0 wrong  v2 1000 tx  85 ms   0 t/o  0 wrong  hb 10/10 10/10  level 5 5  promoted
+   9  100 %  v1    0 tx   0 ms  0 t/o  0 wrong  v2 1000 tx  85 ms   0 t/o  0 wrong  hb 10/10 10/10  level 5 5  promoted
+  10  100 %  v1    0 tx   0 ms  0 t/o  0 wrong  v2 1000 tx  85 ms   0 t/o  0 wrong  hb 10/10 10/10  level 5 5  promoted
+  11  100 %  v1    0 tx   0 ms  0 t/o  0 wrong  v2 1000 tx  86 ms   0 t/o  0 wrong  hb 10/10 10/10  level 5 5  promoted
+  12  100 %  v1    0 tx   0 ms  0 t/o  0 wrong  v2 1000 tx  85 ms   0 t/o  0 wrong  hb 10/10 10/10  level 5 5  promoted
+  v1: 6089 transactions, 6089 ok (86 a second while it ran), mean 90 ms, 0 timeouts, 0 wrong answers returned
+  v2: 5911 transactions, 5911 ok (59 a second while it ran), mean 85 ms, 0 timeouts, 0 wrong answers returned
+  B's instances (round robin): v1 3046 3043, v2 2957 2954
+A candidate that stalls: 5 % of its calls wait 250 ms, past the 200 ms deadline
+   1    0 %  v1 1000 tx  91 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 0/0  level 5 -  running
+   2    0 %  v1 1000 tx  91 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 0/0  level 5 -  running
+   3    5 %  v1  955 tx  91 ms  0 t/o  0 wrong  v2   45 tx  94 ms   1 t/o  0 wrong  hb 10/10 10/10  level 5 5  running
+   4    5 %  v1  950 tx  91 ms  0 t/o  0 wrong  v2   50 tx 100 ms   2 t/o  0 wrong  hb 10/10 9/10  level 5 5  running
+   5    5 %  v1  953 tx  90 ms  0 t/o  0 wrong  v2   47 tx  93 ms   1 t/o  0 wrong  hb 10/10 10/10  level 5 5  rolled back, withdrawn by Rollout: error rate above 2 %
+   6    0 %  v1 1000 tx  91 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 9/10  level 5 5  rolled back
+   7    0 %  v1 1000 tx  91 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 10/10  level 5 5  rolled back
+   8    0 %  v1 1000 tx  90 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 10/10  level 5 5  rolled back
+   9    0 %  v1 1000 tx  90 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 10/10  level 5 5  rolled back
+  10    0 %  v1 1000 tx  90 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 9/10  level 5 5  rolled back
+  11    0 %  v1 1000 tx  91 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 9/10  level 5 5  rolled back
+  12    0 %  v1 1000 tx  90 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 10/10  level 5 5  rolled back
+  v1: 11858 transactions, 11858 ok (98 a second while it ran), mean 90 ms, 0 timeouts, 0 wrong answers returned
+  v2: 142 transactions, 138 ok (4 a second while it ran), mean 95 ms, 4 timeouts, 0 wrong answers returned
+  B's instances (round robin): v1 5930 5928, v2 72 70
+A wrong candidate: its sum saturates at 150
+   1    0 %  v1 1000 tx  91 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 0/0  level 5 -  running
+   2    0 %  v1 1000 tx  91 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 0/0  level 5 -  running
+   3    5 %  v1  955 tx  91 ms  0 t/o  0 wrong  v2   45 tx  88 ms   0 t/o 10 wrong  hb 10/10 7/10  level 5 4  rolled back, withdrawn by Health: heartbeats below semantic health
+   4    0 %  v1 1000 tx  91 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 7/10  level 5 4  rolled back
+   5    0 %  v1 1000 tx  90 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 7/10  level 5 4  rolled back
+   6    0 %  v1 1000 tx  91 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 7/10  level 5 4  rolled back
+   7    0 %  v1 1000 tx  91 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 7/10  level 5 4  rolled back
+   8    0 %  v1 1000 tx  90 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 7/10  level 5 4  rolled back
+   9    0 %  v1 1000 tx  90 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 7/10  level 5 4  rolled back
+  10    0 %  v1 1000 tx  90 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 7/10  level 5 4  rolled back
+  11    0 %  v1 1000 tx  91 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 7/10  level 5 4  rolled back
+  12    0 %  v1 1000 tx  90 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 7/10  level 5 4  rolled back
+  v1: 11955 transactions, 11955 ok (99 a second while it ran), mean 90 ms, 0 timeouts, 0 wrong answers returned
+  v2: 45 transactions, 45 ok (4 a second while it ran), mean 88 ms, 0 timeouts, 10 wrong answers returned
+  B's instances (round robin): v1 5978 5977, v2 23 22

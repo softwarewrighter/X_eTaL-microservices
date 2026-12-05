@@ -72,6 +72,18 @@ doc-test *names:
 gate:
     scripts/gate.sh
 
+# Test the repository's own demos (or the named ones): reg-rs baselines and the lines each must show
+test-demos *names:
+    scripts/test-demos.sh "$@"
+
+# Accept a demo's current output as its baseline (review the diff!)
+bless-demo name:
+    XETAL_BLESS=1 scripts/test-demos.sh "$1"
+
+# Run the proof of concept: services A -> B -> C, a canary of B, withdrawn automatically when it is bad
+poc:
+     demos/service-deployment/tests && ../../../scripts/xt run ../service-deployment.xtl
+
 # Test the live demo: the simulator's program against its golden, and the site's native tests
 test-site:
     scripts/test-site.sh

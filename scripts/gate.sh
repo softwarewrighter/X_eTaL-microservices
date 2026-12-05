@@ -21,6 +21,8 @@ if ls libs/*/src >/dev/null 2>&1; then
   step "their doc examples"
   scripts/doc-test.sh
 fi
+step "the demos"
+scripts/test-demos.sh
 step "the live demo's programs (native)"
 scripts/test-site.sh
 step "the cheap checks"
