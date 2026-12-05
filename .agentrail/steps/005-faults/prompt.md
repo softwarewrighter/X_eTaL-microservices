@@ -1,0 +1,1 @@
+Fault injection in the simulation: seeded faults (an instance down, lost replies, latency spikes, a slow dependency) as data, and the proof of concept run again with them, with and without Resilience and Messaging, showing per pattern what it saves (errors, duplicates, latency, shed work). Baselines with expected lines. Close the saga. Gate, commit, push.

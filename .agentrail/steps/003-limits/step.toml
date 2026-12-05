@@ -1,0 +1,9 @@
+number = 3
+slug = "limits"
+status = "pending"
+description = "Resilience's limits: a bulkhead (a concurrency limit per dependency, calls ov..."
+role = "production"
+context_files = []
+created_at = "2026-12-05T10:29:36"
+task_type = "library"
+commits = []

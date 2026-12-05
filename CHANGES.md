@@ -13,6 +13,7 @@ X_eTaL-libraries or X_eTaL-FBP pin.
 
 ## 2026-12-05
 
+- `plan` saga 2, reliability, begun (the user): steps poc-page, breaker, limits, messaging, faults in the plan and the saga; the foundation saga archived. `docs/xetal-asks.md`: X1, a diagnostic: say that a name holding a function needs an underlined letter to be applied, instead of "two values side by side"
 - `pin` XETAL_COMMIT bcdd353 to 0e0787a (X_eTaL main 2026-12-05, 130 commits, among them the breaking "functions use locals", M6, which nothing here meets): every baseline, the pinned types, every doc example, the demo and the site's tests the same; no warnings; `site/Cargo.lock` follows X_eTaL's crates. X_eTaL-libraries and X_eTaL-FBP still pin bcdd353 and pass here at 0e0787a
 
 ## 2026-12-04

@@ -11,4 +11,4 @@ workaround in use.
 
 | Status | Kind | Ask | Needed by | Workaround |
 | ------ | ---- | --- | --------- | ---------- |
-| - | - | none yet | - | - |
+| open | feature (diagnostic) | X1. Say why a name cannot be applied. At 0e0787a, `f := { m -> m + 1 }` then `r := { m -> f m }` stops at `f m` with error[adjacent-values], "two values side by side (only literals of one kind form strands)". The rule (a name holding a function is applied only when it has an underlined letter, `f_n`) is right, but nothing in the message says that `f` holds a function or what to write instead; a local helper inside a function (`rr`, `col`, `in`, `stats`) met it five times while writing one demo. Asked: when the left value is a name bound to a function, a help line such as "`f` holds a function: call it through a name with an underlined letter, `f_`" | the demos (each local helper) | name local functions with an underlined letter (`r_obin`, `c_ol`, `s_tats` in `demos/service-deployment`) |

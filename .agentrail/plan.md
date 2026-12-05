@@ -80,7 +80,13 @@ Scheduler, Components, Explorer) and substreams, on X_eTaL `bcdd353`
 like this one; every baseline, doc example and the site's tests the
 same. Its `docs/interface.md` says what may be relied on and is the
 ledger of its interface changes, read here at each pin move; the asks
-it answers are recorded in `docs/xetal-FBP-asks.md`.
+it answers are recorded in `docs/xetal-FBP-asks.md`. X_eTaL moved to `0e0787a` on
+2026-12-05, after the foundation saga (the user), 130 commits past
+`bcdd353`, including the breaking "functions use locals" (M6): nothing
+here changes a global from a function, and every baseline, the pinned
+types, every doc example, the demo and the site's tests are the same.
+X_eTaL-libraries and X_eTaL-FBP still pin `bcdd353`; their libraries
+pass here at `0e0787a`.
 
 **M2. The four planes.** Specification (contracts, topology, policies,
 deployment), control (discovery, routing, deployment, health), data
@@ -234,8 +240,26 @@ regrouped by what can be built before X_eTaL-FBP delivers.
       three candidates for B, one promoted, one withdrawn by Rollout's
       error rate, one by Health's heartbeats; `scripts/test-demos.sh`
       in the gate). The foundation saga closed with it.
-2. **reliability**: Resilience and Messaging; fault injection in the
-   simulation.
+2. **reliability** (from 2026-12-05): Resilience and Messaging; fault
+   injection in the simulation. Steps:
+   1. `poc-page`: the proof of concept as a page of the live demo (the
+      user, 2026-12-05): its three candidates, window by window, run by
+      X_eTaL in the browser.
+   2. `breaker`: libs/Resilience (alias `rs:`): the circuit breaker as
+      a pure state machine (closed, open, half-open) over a window of
+      Envelope outcomes; retries with backoff and seeded jitter, only
+      for what `tx:r_etryable` allows; a retry budget.
+   3. `limits`: Resilience's bulkhead (a concurrency limit per
+      dependency), a token bucket for rate limiting, load shedding by
+      priority (heartbeats never shed), deadlines enforced per hop.
+   4. `messaging`: libs/Messaging (alias `ms:`): the idempotent
+      consumer with a retention window (on Envelope's `tx:a_ccept`), the
+      transactional outbox and polling publisher, a dead letter queue
+      after a delivery budget, per-stream sequence numbers.
+   5. `faults`: fault injection in the simulation (an instance down,
+      lost replies, latency spikes, a slow dependency), and the proof of
+      concept run again with them, with and without Resilience and
+      Messaging, showing what each pattern saves.
 3. **data**: Sagas and Events; orchestration and choreography on the
    same business requirement (pages 50, 51).
 4. **observability**: Trace; the trace of page 18 as a fixture; the

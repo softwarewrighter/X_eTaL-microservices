@@ -1,0 +1,9 @@
+number = 2
+slug = "breaker"
+status = "pending"
+description = "libs/Resilience (alias rs:): the circuit breaker as a pure state step (closed..."
+role = "production"
+context_files = []
+created_at = "2026-12-05T10:29:36"
+task_type = "library"
+commits = []

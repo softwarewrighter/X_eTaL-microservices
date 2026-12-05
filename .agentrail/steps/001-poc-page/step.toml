@@ -1,0 +1,9 @@
+number = 1
+slug = "poc-page"
+status = "pending"
+description = "The proof of concept (demos/service-deployment) as a page of the live demo, a..."
+role = "production"
+context_files = []
+created_at = "2026-12-05T10:29:36"
+task_type = "demo"
+commits = []

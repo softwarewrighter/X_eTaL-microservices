@@ -1,0 +1,1 @@
+Resilience's limits: a bulkhead (a concurrency limit per dependency, calls over it rejected at once), a token bucket for rate limiting, load shedding by priority under overload (heartbeats never shed, so health stays visible), deadlines enforced per hop with Envelope's tx:b_ound. Tests, types, demo, docs; patterns rows. Gate, commit, push.
