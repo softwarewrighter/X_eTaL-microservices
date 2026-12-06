@@ -2,10 +2,12 @@
 //! browser runs it, seed 1, ASCII frames), prints what its reg-rs
 //! baseline recorded; every library's types are what the page shows;
 //! every library is listed once; the simulator reproduces page 13 and
-//! the cross-reference finds what uses what. Made from X_eTaL-FBP's
+//! the cross-reference finds what uses what; the proof of concept's
+//! page gives each candidate its outcome. Made from X_eTaL-FBP's
 //! site/tests/demos.rs.
 
 use xetal_microservices_site::simulator::{simulate, Mode, Settings};
+use xetal_microservices_site::poc;
 use xetal_microservices_site::{exports, library, store, used_by, Place, LIBRARIES, ORDER};
 
 #[test]
@@ -96,6 +98,30 @@ fn cross_reference() {
     // Health builds heartbeats with Envelope's s_tart.
     assert!(used_by(envelope, "s_tart").contains(&Place::Source("Health")));
     assert!(used_by(library("Health").unwrap(), "s_ummary").contains(&Place::Demo("Health", "pipeline")));
+    // The proof of concept calls Rollout's d_ecide and Health's a_ssess.
+    assert!(used_by(rollout, "d_ecide").contains(&Place::Poc));
+    assert!(used_by(library("Health").unwrap(), "a_ssess").contains(&Place::Poc));
     // An export's definition alone is not a use.
     assert!(!used_by(library("Topology").unwrap(), "p_aths").contains(&Place::Source("Topology")));
+}
+
+#[test]
+fn poc_page_runs_the_three_candidates() {
+    store::install();
+    // The page's settings are the command line's at a fifth; the program
+    // is the one just poc runs, its settings block rewritten.
+    let p = poc::program(&poc::Settings::page(2));
+    assert!(p.contains("n := 200\nminimum := 20\nshow := 2\n"));
+    assert!(!p.contains("n := 1000"));
+    let good = poc::simulate(&poc::Settings::page(1)).unwrap();
+    assert_eq!(good.windows.len(), 12);
+    assert_eq!(good.windows.iter().map(|w| w.weight).collect::<Vec<_>>(), [0, 0, 5, 5, 25, 50, 100, 100, 100, 100, 100, 100]);
+    assert_eq!(good.windows[6].state, 3, "promoted in window 7");
+    assert!(good.windows.iter().all(|w| w.withdrawn.is_none()));
+    let stalls = poc::simulate(&poc::Settings::page(2)).unwrap();
+    assert_eq!(stalls.windows[3].withdrawn.as_deref(), Some("Rollout: error rate above 2 %"));
+    assert_eq!(stalls.windows[11].state, 2);
+    let wrong = poc::simulate(&poc::Settings::page(3)).unwrap();
+    assert_eq!(wrong.windows[2].withdrawn.as_deref(), Some("Health: heartbeats below semantic health"));
+    assert!(wrong.text.contains("4 wrong answers returned"));
 }

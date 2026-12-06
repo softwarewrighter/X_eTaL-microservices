@@ -83,7 +83,10 @@ its error rate and the rollback limit, for a canary, an A/B test or a
 shadow, and shows the split, the errors, the deployment state and a
 canary advancing or rolled back, every number computed by its X_eTaL
 program ([`site/simulator.xtl`](site/simulator.xtl), shown on the page
-with links to the functions it calls) on Rollout.
+with links to the functions it calls) on Rollout. The
+[first proof of concept](https://softwarewrighter.github.io/X_eTaL-microservices/#poc)
+runs there too: pick a candidate version of service B and watch its
+canary, window by window, until it is promoted or withdrawn.
 
 ```bash
 just serve            # the site, rebuilt on change: http://127.0.0.1:8491/

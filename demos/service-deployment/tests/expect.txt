@@ -1,5 +1,5 @@
   12  100 %  v1    0 tx   0 ms  0 t/o  0 wrong  v2 1000 tx  85 ms   0 t/o  0 wrong  hb 10/10 10/10  level 5 5  promoted
 withdrawn by Rollout: error rate above 2 %
 withdrawn by Health: heartbeats below semantic health
-  v1: 11858 transactions, 11858 ok (98 a second while it ran), mean 90 ms, 0 timeouts, 0 wrong answers returned
-  v1: 11955 transactions, 11955 ok (99 a second while it ran), mean 90 ms, 0 timeouts, 0 wrong answers returned
+  v1: 11858 transactions, 11858 ok (98.8 a second while it ran), mean 90 ms, 0 timeouts, 0 wrong answers returned
+  v1: 11955 transactions, 11955 ok (99.6 a second while it ran), mean 90 ms, 0 timeouts, 0 wrong answers returned

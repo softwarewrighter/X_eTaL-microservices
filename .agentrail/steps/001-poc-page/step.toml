@@ -1,6 +1,6 @@
 number = 1
 slug = "poc-page"
-status = "pending"
+status = "in-progress"
 description = "The proof of concept (demos/service-deployment) as a page of the live demo, a..."
 role = "production"
 context_files = []

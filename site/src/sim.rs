@@ -7,7 +7,7 @@ use web_sys::HtmlInputElement;
 use yew::prelude::*;
 
 use xetal_microservices_site::simulator::{program, simulate, Mode, Outcome, Settings};
-use xetal_microservices_site::{exports, ordered, render::decorated};
+use xetal_microservices_site::{calls, ordered, render::decorated};
 
 fn slider(label: &str, value: String, min: &str, max: &str, step: &str, now: f64, on: Callback<f64>) -> Html {
     let oninput = Callback::from(move |e: InputEvent| {
@@ -89,20 +89,6 @@ fn results(s: &Settings, o: &Outcome) -> Html {
     }
 }
 
-/// The library functions the program calls, as (library, export) pairs,
-/// in the order the libraries build on each other.
-fn calls(src: &str) -> Vec<(&'static str, &'static str)> {
-    let mut v = Vec::new();
-    for lib in ordered() {
-        for name in exports(lib) {
-            if src.contains(&format!("{}{name}", lib.alias)) {
-                v.push((lib.name, name));
-            }
-        }
-    }
-    v
-}
-
 #[derive(Properties, PartialEq)]
 pub struct Props {
     /// Show a library (its name): the links to the functions it calls.
@@ -135,12 +121,7 @@ pub fn simulator(props: &Props) -> Html {
         let settings = settings.clone();
         Callback::from(move |_| settings.set(Settings::page13()))
     };
-    let links = calls(&text).into_iter().map(|(lib, name)| {
-        let open = props.open.clone();
-        let alias = ordered().into_iter().find(|l| l.name == lib).map(|l| l.alias).unwrap_or("");
-        let code = Html::from_html_unchecked(AttrValue::from(format!("<code class=\"xtl\">{}</code>", decorated(&format!("{alias}{name}")))));
-        html! { <button class="fnlink" title={format!("{lib}: reference, source, cross-reference")} onclick={Callback::from(move |_| open.emit(lib))}>{ code }</button> }
-    });
+    let links = function_links(&text, &props.open);
     html! {
         <div class="simulator">
             <p class="summary">{"A routing policy written in X_eTaL decides where each transaction goes and when a candidate version is rolled back. Every number below is computed in your browser by the X_eTaL program at the bottom of the page, with the Rollout library (which uses Balance, which uses X_eTaL-libraries' Random)."}</p>
@@ -162,9 +143,21 @@ pub fn simulator(props: &Props) -> Html {
             } }
             <h3>{"The program behind these numbers"}</h3>
             <p class="hint">{"The controls write its settings block; the page runs it and lays out the eight lines it prints. The library functions it calls:"}</p>
-            <div class="links">{ for links }</div>
+            { links }
             { (*rendered).clone() }
             <p class="hint">{"The research's pages 12 and 13, reproduced. Production rollback also needs observation windows, comparable workloads and state compatibility; withdrawing traffic never undoes what a version already did."}</p>
         </div>
     }
+}
+
+/// The library functions a program calls, each a button opening that
+/// library's cross-reference.
+pub fn function_links(text: &str, open: &Callback<&'static str>) -> Html {
+    let links = calls(text).into_iter().map(|(lib, name)| {
+        let open = open.clone();
+        let alias = ordered().into_iter().find(|l| l.name == lib).map(|l| l.alias).unwrap_or("");
+        let code = Html::from_html_unchecked(AttrValue::from(format!("<code class=\"xtl\">{}</code>", decorated(&format!("{alias}{name}")))));
+        html! { <button class="fnlink" title={format!("{lib}: reference, source, cross-reference")} onclick={Callback::from(move |_| open.emit(lib))}>{ code }</button> }
+    });
+    html! { <div class="links">{ for links }</div> }
 }

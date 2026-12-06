@@ -4,6 +4,7 @@
 //! deployment simulator's program (simulator.xtl); and the
 //! cross-reference of every export. Made from X_eTaL-FBP's site.
 
+pub mod poc;
 pub mod render;
 pub mod simulator;
 pub mod store;
@@ -58,13 +59,14 @@ pub fn exports(lib: &Library) -> Vec<&'static str> {
         .collect()
 }
 
-/// Where a program is: a library's source, one of its demos, or the
-/// simulator.
+/// Where a program is: a library's source, one of its demos, the
+/// simulator or the proof of concept.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Place {
     Source(&'static str),
     Demo(&'static str, &'static str),
     Simulator,
+    Poc,
 }
 
 /// Whether `text` uses `name` under some alias (`lb:s_mooth`), outside
@@ -110,6 +112,23 @@ pub fn used_by(lib: &Library, name: &str) -> Vec<Place> {
     }
     if uses(simulator::PROGRAM, name, false) > 0 {
         v.push(Place::Simulator);
+    }
+    if uses(poc::PROGRAM, name, false) > 0 {
+        v.push(Place::Poc);
+    }
+    v
+}
+
+/// The library functions a program calls, as (library, export) pairs,
+/// in the order the libraries build on each other.
+pub fn calls(src: &str) -> Vec<(&'static str, &'static str)> {
+    let mut v = Vec::new();
+    for lib in ordered() {
+        for name in exports(lib) {
+            if uses(src, name, false) > 0 && src.contains(&format!("{}{name}", lib.alias)) {
+                v.push((lib.name, name));
+            }
+        }
     }
     v
 }

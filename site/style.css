@@ -164,6 +164,12 @@ footer .sep { margin: 0 8px; }
 .blabel { text-align: center; font-size: .75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .links { margin: 6px 0 10px; }
 button.fnlink { padding: 2px 8px; }
+/* The proof of concept. */
+.verdict { font-weight: 600; }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--bad); }
+pre.out { font-family: var(--mono); font-size: .8rem; line-height: 1.35; white-space: pre; }
+button.chip:disabled { opacity: .6; cursor: progress; }
 /* The cross-reference tab. */
 .xref table { border-collapse: collapse; width: 100%; }
 .xref th, .xref td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }

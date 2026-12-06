@@ -244,7 +244,7 @@ regrouped by what can be built before X_eTaL-FBP delivers.
    injection in the simulation. Steps:
    1. `poc-page`: the proof of concept as a page of the live demo (the
       user, 2026-12-05): its three candidates, window by window, run by
-      X_eTaL in the browser.
+      X_eTaL in the browser (done 2026-12-05, `#poc`).
    2. `breaker`: libs/Resilience (alias `rs:`): the circuit breaker as
       a pure state machine (closed, open, half-open) over a window of
       Envelope outcomes; retries with backoff and seeded jitter, only

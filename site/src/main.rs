@@ -1,6 +1,7 @@
 //! The browser app: run with trunk (just serve, just pages).
 
 mod app;
+mod pocview;
 mod sim;
 
 fn main() {

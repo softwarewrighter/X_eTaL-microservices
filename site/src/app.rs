@@ -15,12 +15,26 @@ use yew::prelude::*;
 use xetal_microservices_site::render::decorated;
 use xetal_microservices_site::{exports, library, ordered, used_by, Library, Place};
 
+use crate::pocview::Poc;
 use crate::sim::Simulator;
 
 const REPOSITORY: &str = "https://github.com/softwarewrighter/X_eTaL-microservices";
 
 /// The address of the simulator.
 const SIMULATOR: &str = "simulator";
+
+/// The address of the proof of concept.
+const POC: &str = "poc";
+
+/// The page an address names besides a library: the simulator, the
+/// proof of concept, or none ("").
+fn special(hash: &str) -> &'static str {
+    match hash {
+        SIMULATOR => SIMULATOR,
+        POC => POC,
+        _ => "",
+    }
+}
 
 /// A program in its rendered form, as a block.
 fn rendered(src: &str) -> Html {
@@ -117,8 +131,8 @@ pub fn app() -> Html {
     let first = ordered()[0];
     let lib = use_state(|| start.map(|s| s.0).unwrap_or(first));
     let demo = use_state(|| start.map(|s| s.1).unwrap_or(0));
-    let sim = use_state(|| hash_now() == SIMULATOR);
-    let home = use_state(|| start.is_none() && hash_now() != SIMULATOR);
+    let page = use_state(|| special(&hash_now()));
+    let home = use_state(|| start.is_none() && special(&hash_now()).is_empty());
     let tab = use_state(|| Tab::Demos);
     let text = use_state(|| start.and_then(|(l, i)| l.demos.get(i)).map(|d| d.source.to_string()).unwrap_or_default());
     let output = use_state(Output::default);
@@ -131,11 +145,11 @@ pub fn app() -> Html {
     // The address last shown, so a change made here is not shown twice.
     let shown: Rc<RefCell<String>> = use_mut_ref(|| start.map(|(l, i)| hash_of(l, i)).unwrap_or_default());
     let choose = {
-        let (lib, demo, text, output, shown, home, library_menu, editing, tab, sim) =
-            (lib.clone(), demo.clone(), text.clone(), output.clone(), shown.clone(), home.clone(), library_menu.clone(), editing.clone(), tab.clone(), sim.clone());
+        let (lib, demo, text, output, shown, home, library_menu, editing, tab, page) =
+            (lib.clone(), demo.clone(), text.clone(), output.clone(), shown.clone(), home.clone(), library_menu.clone(), editing.clone(), tab.clone(), page.clone());
         move |l: &'static Library, i: usize| {
             home.set(false);
-            sim.set(false);
+            page.set("");
             library_menu.set(false);
             editing.set(false);
             tab.set(Tab::Demos);
@@ -152,18 +166,19 @@ pub fn app() -> Html {
 
     // Back, forward and links to #Library/demo show what they name.
     {
-        let (choose, shown, home, sim) = (choose.clone(), shown.clone(), home.clone(), sim.clone());
+        let (choose, shown, home, page) = (choose.clone(), shown.clone(), home.clone(), page.clone());
         use_effect_with((), move |_| {
             let on_change = Closure::<dyn Fn()>::new(move || match from_hash() {
-                None if hash_now() == SIMULATOR => {
-                    *shown.borrow_mut() = SIMULATOR.to_string();
+                None if !special(&hash_now()).is_empty() => {
+                    let p = special(&hash_now());
+                    *shown.borrow_mut() = p.to_string();
                     home.set(false);
-                    sim.set(true);
+                    page.set(p);
                 }
                 None => {
                     *shown.borrow_mut() = String::new();
                     home.set(true);
-                    sim.set(false);
+                    page.set("");
                 }
                 Some((l, i)) => {
                     if hash_of(l, i) != *shown.borrow() {
@@ -218,23 +233,34 @@ pub fn app() -> Html {
         })
     };
     let start_here = {
-        let (home, shown, library_menu, sim) = (home.clone(), shown.clone(), library_menu.clone(), sim.clone());
+        let (home, shown, library_menu, page) = (home.clone(), shown.clone(), library_menu.clone(), page.clone());
         Callback::from(move |_| {
             *shown.borrow_mut() = String::new();
             set_hash("");
             home.set(true);
-            sim.set(false);
+            page.set("");
             library_menu.set(false);
             to_top();
         })
     };
     let open_simulator = {
-        let (home, shown, library_menu, sim) = (home.clone(), shown.clone(), library_menu.clone(), sim.clone());
+        let (home, shown, library_menu, page) = (home.clone(), shown.clone(), library_menu.clone(), page.clone());
         Callback::from(move |_: MouseEvent| {
             *shown.borrow_mut() = SIMULATOR.to_string();
             set_hash(SIMULATOR);
             home.set(false);
-            sim.set(true);
+            page.set(SIMULATOR);
+            library_menu.set(false);
+            to_top();
+        })
+    };
+    let open_poc = {
+        let (home, shown, library_menu, page) = (home.clone(), shown.clone(), library_menu.clone(), page.clone());
+        Callback::from(move |_: MouseEvent| {
+            *shown.borrow_mut() = POC.to_string();
+            set_hash(POC);
+            home.set(false);
+            page.set(POC);
             library_menu.set(false);
             to_top();
         })
@@ -256,7 +282,7 @@ pub fn app() -> Html {
 
     let nav = ordered().into_iter().map(|l| {
         let choose = choose.clone();
-        let current = !*home && !*sim && l.name == lib.name;
+        let current = !*home && page.is_empty() && l.name == lib.name;
         html! {
             <li class={classes!(current.then_some("current"))} onclick={Callback::from(move |_| choose(l, 0))}>
                 <span class="name">{ l.name }</span>
@@ -278,7 +304,13 @@ pub fn app() -> Html {
         });
         let try_it = {
             let open = open_simulator.clone();
-            html! { <p><button class="run" onclick={open}>{ "Try it: the progressive deployment simulator (canary, A/B, shadow, rollback)" }</button></p> }
+            let poc = open_poc.clone();
+            html! {
+                <>
+                <p><button class="run" onclick={open}>{ "Try it: the progressive deployment simulator (canary, A/B, shadow, rollback)" }</button></p>
+                <p><button class="run" onclick={poc}>{ "Run the first proof of concept: services A -> B -> C, a bad version of B withdrawn automatically" }</button></p>
+                </>
+            }
         };
         html! {
             <div class="landing">
@@ -366,13 +398,14 @@ pub fn app() -> Html {
                         html! { <button class="place" {onclick}>{ format!("{lib_name} demo {demo_name}.xtl") }</button> }
                     }
                     Place::Simulator => html! { <button class="place" onclick={open_simulator.clone()}>{ "the simulator" }</button> },
+                    Place::Poc => html! { <button class="place" onclick={open_poc.clone()}>{ "the proof of concept" }</button> },
                 });
                 let code = Html::from_html_unchecked(AttrValue::from(format!("<code class=\"xtl\">{}</code>", decorated(&format!("{}{name}", l.alias)))));
                 html! { <tr><td>{ code }</td><td class="places">{ for places }</td></tr> }
             });
             html! {
                 <div class="xref">
-                    <p class="hint">{ "Each export, and where it is used: in this library (other exports built on it), the other libraries, the demos, the simulator." }</p>
+                    <p class="hint">{ "Each export, and where it is used: in this library (other exports built on it), the other libraries, the demos, the simulator, the proof of concept." }</p>
                     <table><thead><tr><th>{ "Export" }</th><th>{ "Used in" }</th></tr></thead><tbody>{ for rows }</tbody></table>
                 </div>
             }
@@ -393,19 +426,28 @@ pub fn app() -> Html {
                 <button class="library-toggle" onclick={toggle_library_menu} aria-controls="library-list" aria-expanded={library_menu.to_string()}>{ "Browse libraries" }</button>
                 <ul id="library-list" class={classes!("library-list", (*library_menu).then_some("open"))}>
                     <li class={classes!("start", home.then_some("current"))} onclick={start_here}><span class="name">{ "Start here" }</span></li>
-                    <li class={classes!(sim.then_some("current"))} onclick={open_simulator.clone()}>
+                    <li class={classes!((*page == SIMULATOR).then_some("current"))} onclick={open_simulator.clone()}>
                         <span class="name">{ "Deployment simulator" }</span>
                         <span class="summary">{ "canary, A/B and shadow deployment and the rollback decision, live (the research's pages 12 and 13)" }</span>
+                    </li>
+                    <li class={classes!((*page == POC).then_some("current"))} onclick={open_poc.clone()}>
+                        <span class="name">{ "Proof of concept" }</span>
+                        <span class="summary">{ "services A -> B -> C, a canary of B, the bad version withdrawn by Rollout or Health (the research's page 28)" }</span>
                     </li>
                     { for nav }
                 </ul>
             </nav>
             if *home {
                 <section>{ landing }</section>
-            } else if *sim {
+            } else if *page == SIMULATOR {
                 <section>
                     <h2>{ "Progressive deployment simulator" }</h2>
-                    <Simulator open={open_library} />
+                    <Simulator open={open_library.clone()} />
+                </section>
+            } else if *page == POC {
+                <section>
+                    <h2>{ "First proof of concept: a service deployment" }</h2>
+                    <Poc open={open_library} />
                 </section>
             } else {
                 <section>

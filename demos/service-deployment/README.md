@@ -7,6 +7,12 @@ simulation at the level of service calls. Every number comes from the
 libraries here, Rollout, Balance, Envelope and Health, with
 X_eTaL-libraries' Random.
 
+On the live demo:
+<https://softwarewrighter.github.io/X_eTaL-microservices/#poc>, one
+candidate at a time, at a fifth of the scale (200 transactions a
+window, a minimum sample of 20), so a run takes seconds in the browser.
+The page writes those settings into the program's settings block.
+
 ```bash
 just poc                          # run it (about half a minute)
 just test-demos service-deployment   # check it against its baseline

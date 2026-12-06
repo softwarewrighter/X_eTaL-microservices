@@ -12,8 +12,8 @@ A good candidate: faster, correct
   10  100 %  v1    0 tx   0 ms  0 t/o  0 wrong  v2 1000 tx  85 ms   0 t/o  0 wrong  hb 10/10 10/10  level 5 5  promoted
   11  100 %  v1    0 tx   0 ms  0 t/o  0 wrong  v2 1000 tx  86 ms   0 t/o  0 wrong  hb 10/10 10/10  level 5 5  promoted
   12  100 %  v1    0 tx   0 ms  0 t/o  0 wrong  v2 1000 tx  85 ms   0 t/o  0 wrong  hb 10/10 10/10  level 5 5  promoted
-  v1: 6089 transactions, 6089 ok (86 a second while it ran), mean 90 ms, 0 timeouts, 0 wrong answers returned
-  v2: 5911 transactions, 5911 ok (59 a second while it ran), mean 85 ms, 0 timeouts, 0 wrong answers returned
+  v1: 6089 transactions, 6089 ok (86.9 a second while it ran), mean 90 ms, 0 timeouts, 0 wrong answers returned
+  v2: 5911 transactions, 5911 ok (59.1 a second while it ran), mean 85 ms, 0 timeouts, 0 wrong answers returned
   B's instances (round robin): v1 3046 3043, v2 2957 2954
 A candidate that stalls: 5 % of its calls wait 250 ms, past the 200 ms deadline
    1    0 %  v1 1000 tx  91 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 0/0  level 5 -  running
@@ -28,8 +28,8 @@ A candidate that stalls: 5 % of its calls wait 250 ms, past the 200 ms deadline
   10    0 %  v1 1000 tx  90 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 9/10  level 5 5  rolled back
   11    0 %  v1 1000 tx  91 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 9/10  level 5 5  rolled back
   12    0 %  v1 1000 tx  90 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 10/10  level 5 5  rolled back
-  v1: 11858 transactions, 11858 ok (98 a second while it ran), mean 90 ms, 0 timeouts, 0 wrong answers returned
-  v2: 142 transactions, 138 ok (4 a second while it ran), mean 95 ms, 4 timeouts, 0 wrong answers returned
+  v1: 11858 transactions, 11858 ok (98.8 a second while it ran), mean 90 ms, 0 timeouts, 0 wrong answers returned
+  v2: 142 transactions, 138 ok (4.6 a second while it ran), mean 95 ms, 4 timeouts, 0 wrong answers returned
   B's instances (round robin): v1 5930 5928, v2 72 70
 A wrong candidate: its sum saturates at 150
    1    0 %  v1 1000 tx  91 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 0/0  level 5 -  running
@@ -44,6 +44,6 @@ A wrong candidate: its sum saturates at 150
   10    0 %  v1 1000 tx  90 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 7/10  level 5 4  rolled back
   11    0 %  v1 1000 tx  91 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 7/10  level 5 4  rolled back
   12    0 %  v1 1000 tx  90 ms  0 t/o  0 wrong  v2    0 tx   0 ms   0 t/o  0 wrong  hb 10/10 7/10  level 5 4  rolled back
-  v1: 11955 transactions, 11955 ok (99 a second while it ran), mean 90 ms, 0 timeouts, 0 wrong answers returned
-  v2: 45 transactions, 45 ok (4 a second while it ran), mean 88 ms, 0 timeouts, 10 wrong answers returned
+  v1: 11955 transactions, 11955 ok (99.6 a second while it ran), mean 90 ms, 0 timeouts, 0 wrong answers returned
+  v2: 45 transactions, 45 ok (4.5 a second while it ran), mean 88 ms, 0 timeouts, 10 wrong answers returned
   B's instances (round robin): v1 5978 5977, v2 23 22
