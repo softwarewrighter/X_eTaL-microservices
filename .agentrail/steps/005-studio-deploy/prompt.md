@@ -1,0 +1,1 @@
+Studio: Deploy a new version of a service as a canary (Rollout; withdrawn by error rate or heartbeats), progress on the grid window by window; fail a host mid-run and watch Balance move its work; save and load a description (in the address or a file). Site tests; just warnings; check in Chrome; publish. Gate, commit, push.

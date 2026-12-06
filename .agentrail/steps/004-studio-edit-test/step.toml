@@ -1,0 +1,8 @@
+number = 4
+slug = "studio-edit-test"
+status = "pending"
+description = "Studio: edit a service's X_eTaL code in the inspector; Test a service alone (..."
+role = "production"
+context_files = []
+created_at = "2026-12-05T19:54:38"
+commits = []

@@ -1,7 +1,7 @@
-number = 4
-slug = "messaging"
+number = 7
+slug = "limits"
 status = "pending"
-description = "libs/Messaging (alias ms:): the idempotent consumer with a retention window f..."
+description = "Resilience's limits: a bulkhead (a concurrency limit per dependency, calls ov..."
 role = "production"
 context_files = []
 created_at = "2026-12-05T10:29:36"

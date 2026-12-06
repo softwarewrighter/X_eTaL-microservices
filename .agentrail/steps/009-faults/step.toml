@@ -1,4 +1,4 @@
-number = 5
+number = 9
 slug = "faults"
 status = "pending"
 description = "Fault injection in the simulation: seeded faults (an instance down, lost repl..."

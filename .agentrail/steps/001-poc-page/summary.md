@@ -1,0 +1,1 @@
+The proof of concept on the live demo (#poc): settings block in the demo, site/src/poc.rs model, pocview.rs page, cross-reference, site test of the three candidates; checked in Chrome. Commit e598b83.

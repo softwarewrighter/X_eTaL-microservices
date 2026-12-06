@@ -1,0 +1,1 @@
+Studio: edit a service's X_eTaL code in the inspector; Test a service alone (sample input) and the whole path (heartbeats with known answers); Run the application for a while with System, badges on the grid (health level, tx/s, errors) and a timeline in the console. Site tests; just warnings; check in Chrome; publish. Gate, commit, push.
