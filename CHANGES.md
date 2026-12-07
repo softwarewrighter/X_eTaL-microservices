@@ -13,6 +13,7 @@ X_eTaL-libraries or X_eTaL-FBP pin.
 
 ## 2026-12-06
 
+- `chore` saga step studio-model complete
 - `lib` System (`sy:`), step studio-model: a distributed application as data, five Int tables with named columns (hosts on a grid, versions with latency and weight, instances on hosts, connections with timeouts, clients with rate and deadline) and a box of functions as its code; its checks as a table of problems (down host, no instance up, cycle by Topology, fan-out, over capacity, bad entry), a client's path, and running windows of the workload: version by Rollout's cohort, instance by Balance's round robin among up instances, outcome by Envelope against each hop's timeout, data through each version's code, rows per instance and per client. Tests `checks.xtl`, `run.xtl`, demo `deployment.xtl` (new baselines reviewed); the site lists it
 
 ## 2026-12-05
