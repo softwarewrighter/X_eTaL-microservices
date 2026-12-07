@@ -1,0 +1,316 @@
+## System: a distributed application as data -- hosts on a grid,
+## services and their versions, instances placed on hosts, the calls
+## between services, the clients that send the workload -- its checks,
+## and running it for windows of a workload as a pure, seeded
+## simulation with the other libraries: Rollout picks each
+## transaction's version, Balance its instance, Envelope types each
+## call's outcome against its timeout.
+## Import it with an alias of your choice: "sy:" u_se< "System".
+## Put libs/System/src on XETAL_PATH ("just path"); the reference is libs/System/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## A system s is a tuple of five Int tables, a row each, with named
+## columns: (hosts, versions, instances, connections, clients).
+## Services are numbered 1 to n, hosts, version rows, instances,
+## connections and clients by their row. The code of version row r is
+## item r of a box of functions (codes), each from a batch of inputs
+## (a matrix, a row per transaction) to a batch of outputs of the same
+## shape. A service calls at most one other (chains, for now).
+
+"ro:" u_se< "Rollout"
+"lb:" u_se< "Balance"
+"tx:" u_se< "Envelope"
+"tp:" u_se< "Topology"
+"g:" u_se< "Graphs"
+"r:" u_se< "Random"
+
+### Columns
+
+## hosts: its row on the grid.
+l:Row := 1
+
+## hosts: its column on the grid.
+l:Column := 2
+
+## hosts: how many instances it can run.
+l:Capacity := 3
+
+## hosts: 1 when it is up, 0 when it is down.
+l:Up := 4
+
+## versions and instances: the service.
+l:Service := 1
+
+## versions and instances: the version number.
+l:Version := 2
+
+## versions: the least latency of a call, in ms.
+l:Base := 3
+
+## versions: how much more a call may take, at most, in ms.
+l:Spread := 4
+
+## versions: its routing weight among the service's versions.
+l:Weight := 5
+
+## instances: the host it runs on.
+l:Host := 3
+
+## connections: the calling service.
+l:From := 1
+
+## connections: the service called.
+l:To := 2
+
+## connections: the call's timeout, in ms.
+l:Timeout := 3
+
+## clients: the service its transactions enter.
+l:Entry := 1
+
+## clients: how many transactions it sends a window.
+l:Rate := 2
+
+## clients: each transaction's timeout at the entry, in ms.
+l:Deadline := 3
+
+### Problems
+
+## An instance on a host that is down.
+l:DownHost := 1
+
+## A service with no instance on an up host.
+l:NoInstance := 2
+
+## A service on a dependency cycle.
+l:Cycle := 3
+
+## A service calling more than one other (only chains run, for now).
+l:FanOut := 4
+
+## A host running more instances than its capacity.
+l:Overloaded := 5
+
+## A client entering a service with no instance up.
+l:BadEntry := 6
+
+### Reading a system
+
+## h:c_ol (t, c): column c of table t.
+h:c_ol := { (t, c) -> c s_elect_2 t }
+
+## s_ervices s: how many services the system has.
+## >> "sy:" u_se< "System"
+## >> sy:s_ervices sy:e_xample @
+## 3
+l:s_ervices := { (_, versions, _, _, _) -> 'm_ax r_/ h:c_ol (versions, l:Service) }
+
+## u_p s: 1 for each instance whose host is up.
+## >> "sy:" u_se< "System"
+## >> sy:u_p sy:e_xample @
+## 1 1 1 1 1
+l:u_p := { (hosts, _, instances, _, _) -> (h:c_ol (instances, l:Host)) s_elect h:c_ol (hosts, l:Up) }
+
+## c_alls s: the services' call matrix (item i j is 1 when service i
+## calls service j), as Topology takes it.
+## >> "sy:" u_se< "System"
+## >> sy:c_alls sy:e_xample @
+## 0 1 0
+## 0 0 1
+## 0 0 0
+l:c_alls := { s ->
+  (_, _, _, connections, _) := s
+  k := t_ally connections
+  (l:s_ervices s) g:a_djacency (2 c_at k) r_eshape (h:c_ol (connections, l:From)) c_at h:c_ol (connections, l:To)
+}
+
+## p_ath (s, client): the services the client's transactions go
+## through, from its entry, following each service's call (stopping
+## before a service already on the path).
+## >> "sy:" u_se< "System"
+## >> sy:p_ath (sy:e_xample @, 1)
+## 1 2 3
+l:p_ath := { (s, client) ->
+  (_, _, _, _, clients) := s
+  m := l:c_alls s
+  (t_ally m) '{ p ->
+    next := w_here ((t_ally p) s_elect p) s_elect m
+    0 = t_ally next ? p
+    (f_irst next) m_ember? p ? p
+    p c_at f_irst next
+  } p_ower 1 r_eshape client s_elect h:c_ol (clients, l:Entry)
+}
+
+## p_roblems s: what keeps the system from running as described, a row
+## each: the problem's code (sy:DownHost to sy:BadEntry) and the item it
+## names (an instance, a service, a host or a client); no rows when
+## there is none.
+## >> "sy:" u_se< "System"
+## >> t_ally sy:p_roblems sy:e_xample @
+## 0
+l:p_roblems := { s ->
+  (hosts, _, instances, _, clients) := s
+  n := l:s_ervices s
+  up := l:u_p s
+  live := (r_ange n) m_ember? up r_eplicate h:c_ol (instances, l:Service)
+  calls := l:c_alls s
+  load := (t_ally hosts) lb:c_ounts h:c_ol (instances, l:Host)
+  r_ows := { (code, mask) -> i := w_here mask; o_\ (2 c_at t_ally i) r_eshape ((t_ally i) r_eshape code) c_at i }
+  a := r_ows (l:DownHost, n_ot up)
+  b := r_ows (l:NoInstance, n_ot live)
+  c := r_ows (l:Cycle, tp:c_ycles calls)
+  d := r_ows (l:FanOut, 1 < '+ r_/_2 calls)
+  e := r_ows (l:Overloaded, load > h:c_ol (hosts, l:Capacity))
+  f := r_ows (l:BadEntry, n_ot (h:c_ol (clients, l:Entry)) m_ember? w_here live)
+  a c_at b c_at c c_at d c_at e c_at f
+}
+
+### Running a system
+
+## h:d_raws (seed, ids, stream): a uniform draw per id, on its own
+## stream (streams from 101: Balance's hash, which places Rollout's
+## cohorts, draws on stream 2 of the same seed).
+h:d_raws := { (seed, ids, stream) ->
+  k := t_ally ids
+  seed r:s_amples o_\ (4 c_at k) r_eshape ids c_at (k r_eshape stream) c_at (2 * k) r_eshape 0
+}
+
+## h:p_er (ni, inst, v): v summed per instance (0: none) over ni instances.
+h:p_er := { (ni, inst, v) -> '+ r_/_2 ((r_ange ni) '= t_able inst) * (ni c_at t_ally inst) r_eshape v }
+
+## h:r_ows (mask, data): the mask, one per row of data, as data's shape.
+h:r_ows := { (mask, data) -> sh := s_hape data; o_\ ((2 s_elect sh) c_at f_irst sh) r_eshape mask }
+
+## h:h_op (s, codes, seed, timeout, sv, ids, data, alive): the live
+## transactions' call to service sv: (data', instance, outcome,
+## latency), 0s for the others. Each transaction's version by Rollout's
+## cohort on the weights of sv's versions; its instance by round robin
+## among that version's instances on up hosts (none: a transport
+## failure); its latency from the version's base and spread; its
+## outcome by Envelope against the timeout (a late answer is a timeout,
+## and costs the timeout); its data through the version's code.
+h:h_op := { (s, codes, seed, timeout, sv, ids, data, alive) ->
+  (_, versions, instances, _, _) := s
+  k := t_ally ids
+  vr := w_here sv = h:c_ol (versions, l:Service)
+  pick := (seed + sv, vr s_elect h:c_ol (versions, l:Weight)) ro:c_ohort ids
+  row := alive * pick s_elect vr
+  up := l:u_p s
+  i_nst := { r ->
+    m := row = r
+    healthy := up * (sv = h:c_ol (instances, l:Service)) * (r s_elect h:c_ol (versions, l:Version)) = h:c_ol (instances, l:Version)
+    picks := healthy lb:r_oundRobin '+ r_/ m
+    m * (('+ s_\ m) m_ax 1) s_elect picks c_at 0
+  }
+  (_, inst) := (t_ally vr) '{ (j, acc) -> (j + 1, acc + i_nst j s_elect vr) } p_ower (1, k r_eshape 0)
+  r1 := row m_ax 1
+  u := h:d_raws (seed, ids, 100 + sv)
+  lat := (r1 s_elect h:c_ol (versions, l:Base)) + f_loor (f_loat r1 s_elect h:c_ol (versions, l:Spread)) * u
+  out := alive * timeout tx:o_utcome (inst > 0, lat, k r_eshape 1)
+  r_un := { r -> c_ode := d_isclose r s_elect codes; (h:r_ows (row = r, data)) * c_ode data }
+  (_, data2) := (t_ally vr) '{ (j, acc) -> (j + 1, acc + r_un j s_elect vr) } p_ower (1, 0 * data)
+  (data2, inst, out, (inst > 0) * lat m_in timeout)
+}
+
+## h:c_lient (s, codes, seed, w, c): client c's transactions in window
+## w along its path: (per instance: requests, ok, timeouts, latency;
+## the client's: requests, ok, timeouts, failures, latency, the sum of
+## its ok outputs).
+h:c_lient := { (s, codes, seed, w, c) ->
+  (_, _, instances, connections, clients) := s
+  ni := t_ally instances
+  cl := c s_elect clients
+  k := l:Rate s_elect cl
+  ids := ((w - 1) * 1000000) + (c * 10000) + r_ange k
+  p := l:p_ath (s, c)
+  t_imeout := { j ->
+    j = 1 ? l:Deadline s_elect cl
+    e := w_here ((j - 1) s_elect p) = h:c_ol (connections, l:From)
+    e2 := w_here (j s_elect p) = e s_elect h:c_ol (connections, l:To)
+    l:Timeout s_elect (f_irst e2 s_elect e) s_elect connections
+  }
+  start := (1, (k c_at 1) r_eshape ids m_od 10, k r_eshape 1, k r_eshape 0, k r_eshape 0, (ni c_at 4) r_eshape 0)
+  (_, data, alive, fail, lat, st) := (t_ally p) '{ (j, d, a, f, lt, st) ->
+    (d2, inst, out, hl) := h:h_op (s, codes, seed, t_imeout j, j s_elect p, ids, d, a)
+    x := o_\ (4 c_at ni) r_eshape (h:p_er (ni, inst, k r_eshape 1)) c_at (h:p_er (ni, inst, out = tx:Ok)) c_at (h:p_er (ni, inst, out = tx:Timeout)) c_at h:p_er (ni, inst, hl)
+    f2 := f + (f = 0) * (out != tx:Ok) * out
+    (j + 1, d2, a * out = tx:Ok, f2, lt + a * hl, st + x)
+  } p_ower start
+  mine := k c_at ('+ r_/ alive) c_at ('+ r_/ fail = tx:Timeout) c_at ('+ r_/ (fail > 0) * fail != tx:Timeout) c_at ('+ r_/ lat) c_at '+ r_/ '+ r_/_2 data * h:r_ows (alive, data)
+  (st, mine)
+}
+
+## (s, codes, seed) w_indow w: window w of the workload: (a row per
+## instance: requests, ok, timeouts, latency in ms summed; a row per
+## client: requests, ok, timeouts, failures, latency summed, the sum of
+## its ok outputs). Each client sends its rate of transactions into its
+## entry; each goes along the client's path, a call per service, and
+## stops at the first that does not answer ok.
+## >> "sy:" u_se< "System"
+## >> (st, cl) := (sy:e_xample @, sy:e_xampleCode @, 7) sy:w_indow 1
+## >> 1 2 s_elect f_irst cl
+## 20 20
+l:w_indow := { (s, codes, seed) w ->
+  (_, _, instances, _, clients) := s
+  (_, st, cl) := (t_ally clients) '{ (c, st, cl) ->
+    (x, y) := h:c_lient (s, codes, seed, w, c)
+    (c + 1, st + x, cl c_at 1 6 r_eshape y)
+  } p_ower (1, ((t_ally instances) c_at 4) r_eshape 0, 0 6 r_eshape 0)
+  (st, cl)
+}
+
+## (s, codes, seed) r_un windows: windows 1 to windows, summed: (a row
+## per instance, a row per client) as w_indow gives them.
+## >> "sy:" u_se< "System"
+## >> (st, cl) := (sy:e_xample @, sy:e_xampleCode @, 7) sy:r_un 3
+## >> 1 2 s_elect f_irst cl
+## 60 60
+l:r_un := { (s, codes, seed) windows ->
+  (_, _, instances, _, clients) := s
+  (_, st, cl) := windows '{ (w, st, cl) ->
+    (x, y) := (s, codes, seed) l:w_indow w
+    (w + 1, st + x, cl + y)
+  } p_ower (1, ((t_ally instances) c_at 4) r_eshape 0, ((t_ally clients) c_at 6) r_eshape 0)
+  (st, cl)
+}
+
+### An example
+
+## e_xample @: the research's first proof of concept as a system:
+## services A, B and C in a path (A calls B, B calls C, 200 ms
+## timeouts); B in two versions, v2 deployed at weight 0; five
+## instances on three hosts of a 2 by 2 grid; one client entering A
+## with 20 transactions a window and a 200 ms deadline.
+## >> "sy:" u_se< "System"
+## >> (hosts, versions, instances, connections, clients) := sy:e_xample @
+## >> versions
+## 1 1 10 10 100
+## 2 1 30 30 100
+## 2 2 25 30   0
+## 3 1 20 20 100
+l:e_xample := { @ ->
+  hosts := 3 4 r_eshape 1 1 4 1  1 2 4 1  2 1 2 1
+  versions := 4 5 r_eshape 1 1 10 10 100  2 1 30 30 100  2 2 25 30 0  3 1 20 20 100
+  instances := 5 3 r_eshape 1 1 1  2 1 2  2 1 2  2 2 1  3 1 3
+  connections := 2 3 r_eshape 1 2 200  2 3 200
+  clients := 1 3 r_eshape 1 20 200
+  (hosts, versions, instances, connections, clients)
+}
+
+## h:s_quare x: A's code: squares its input.
+h:s_quare := { x -> x * x }
+
+## h:s_ucc x: B's code (both versions): adds one.
+h:s_ucc := { x -> x + 1 }
+
+## h:v_alidate x: C's code: keeps answers up to 100, 0 for the others.
+h:v_alidate := { x -> x * x <= 100 }
+
+## e_xampleCode @: the example's code, a function per version row: A
+## squares, B adds one, C keeps answers up to 100.
+## >> "sy:" u_se< "System"
+## >> u:c_ode := d_isclose 1 s_elect sy:e_xampleCode @
+## >> u:c_ode 2 1 r_eshape 3 4
+##  9
+## 16
+l:e_xampleCode := { @ -> (e_nclose 'h:s_quare) c_at (e_nclose 'h:s_ucc) c_at (e_nclose 'h:s_ucc) c_at e_nclose 'h:v_alidate }

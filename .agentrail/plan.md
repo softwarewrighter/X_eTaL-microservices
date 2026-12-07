@@ -190,6 +190,7 @@ concept.
 | Messaging | `ms:` | idempotent consumer, transactional outbox, polling publisher, dead letter | 2 |
 | Sagas | `sg:` | orchestration as a state machine, choreography, compensation | 3 |
 | Events | `ev:` | event sourcing (state from events), CQRS projections, API composition | 3 |
+| System | `sy:` | a distributed application as data (hosts, services and versions, instances, connections, clients), its checks, and running it with the other libraries: the studio's model | 2 |
 | Trace | `tr:` | spans to a trace, critical path, log aggregation, SLO windows | 4 |
 
 ## Sagas (roadmap)
@@ -244,19 +245,33 @@ regrouped by what can be built before X_eTaL-FBP delivers.
    injection in the simulation. Steps:
    1. `poc-page`: the proof of concept as a page of the live demo (the
       user, 2026-12-05): its three candidates, window by window, run by
-      X_eTaL in the browser.
-   2. `breaker`: libs/Resilience (alias `rs:`): the circuit breaker as
+      X_eTaL in the browser (done 2026-12-05, `#poc`).
+   2. to 5. `studio-model`, `studio-grid`, `studio-edit-test`,
+      `studio-deploy`: the studio, an IDE for a distributed application
+      on the live demo (the user, 2026-12-05; `docs/studio.md`): a 2D
+      grid of hosts with clients and services placed and connected,
+      each edited, tested and redeployed from one view, by simulation
+      first, on a new library, System (`sy:`), the system as data.
+      `studio-model` done 2026-12-06: libs/System, the description as
+      five tables, its checks, a client's path and running windows of
+      the workload (chains of calls only, for now); the proof of
+      concept's A -> B -> C is its example.
+      Step 2, `studio-model`, done 2026-12-06: libs/System, the
+      description as five tables, its checks, a client's path and
+      running windows of the workload (chains of calls only, for now);
+      the proof of concept's A -> B -> C as its example.
+   6. `breaker`: libs/Resilience (alias `rs:`): the circuit breaker as
       a pure state machine (closed, open, half-open) over a window of
       Envelope outcomes; retries with backoff and seeded jitter, only
       for what `tx:r_etryable` allows; a retry budget.
-   3. `limits`: Resilience's bulkhead (a concurrency limit per
+   7. `limits`: Resilience's bulkhead (a concurrency limit per
       dependency), a token bucket for rate limiting, load shedding by
       priority (heartbeats never shed), deadlines enforced per hop.
-   4. `messaging`: libs/Messaging (alias `ms:`): the idempotent
+   8. `messaging`: libs/Messaging (alias `ms:`): the idempotent
       consumer with a retention window (on Envelope's `tx:a_ccept`), the
       transactional outbox and polling publisher, a dead letter queue
       after a delivery budget, per-stream sequence numbers.
-   5. `faults`: fault injection in the simulation (an instance down,
+   9. `faults`: fault injection in the simulation (an instance down,
       lost replies, latency spikes, a slow dependency), and the proof of
       concept run again with them, with and without Resilience and
       Messaging, showing what each pattern saves.

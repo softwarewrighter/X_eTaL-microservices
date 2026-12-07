@@ -55,6 +55,7 @@ New. The plan, the architecture decisions and the roadmap are in
 | [Rollout](libs/Rollout/) | `ro:` | which version gets a transaction: traffic split, stable A/B cohorts, shadow, canary and blue/green policies, and the rollback decision with a minimum sample and hysteresis |
 | [Envelope](libs/Envelope/) | `tx:` | what travels with a transaction and what can come back: the envelope as columns (ids, trace, class, deadline, idempotency key, routing epoch, cohort), calls and retries, deadlines, the five typed outcomes and when to retry, the effect guard, the idempotent consumer |
 | [Health](libs/Health/) | `hl:` | whether a service and a path are healthy: the five levels (liveness, readiness, dependency, path, semantic), heartbeats interleaved with the domain workload, their verification against known answers and budgets, summaries per service and per path over a window |
+| [System](libs/System/) | `sy:` | a distributed application as data: hosts on a grid, services and their versions, instances on hosts, connections and clients as tables, each version's code a function over a batch; its checks (down hosts, services with nothing up, cycles, fan-out, capacity), a client's path, and running it for windows of the workload with Rollout, Balance and Envelope, per instance and per client |
 
 Planned: Resilience,
 Messaging, Sagas, Events, Trace ([`docs/plan.md`](docs/plan.md),

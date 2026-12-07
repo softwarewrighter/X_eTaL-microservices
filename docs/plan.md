@@ -252,6 +252,14 @@ regrouped by what can be built before X_eTaL-FBP delivers.
       grid of hosts with clients and services placed and connected,
       each edited, tested and redeployed from one view, by simulation
       first, on a new library, System (`sy:`), the system as data.
+      `studio-model` done 2026-12-06: libs/System, the description as
+      five tables, its checks, a client's path and running windows of
+      the workload (chains of calls only, for now); the proof of
+      concept's A -> B -> C is its example.
+      Step 2, `studio-model`, done 2026-12-06: libs/System, the
+      description as five tables, its checks, a client's path and
+      running windows of the workload (chains of calls only, for now);
+      the proof of concept's A -> B -> C as its example.
    6. `breaker`: libs/Resilience (alias `rs:`): the circuit breaker as
       a pure state machine (closed, open, half-open) over a window of
       Envelope outcomes; retries with backoff and seeded jitter, only

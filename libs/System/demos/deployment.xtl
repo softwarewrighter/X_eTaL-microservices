@@ -1,0 +1,45 @@
+#!/usr/bin/env xetal
+## The research's first proof of concept as a system described in
+## tables: A -> B -> C, B in two versions, five instances on three
+## hosts. Its checks find nothing; ten windows of the workload run with
+## v2 of B at 0, then 25 % of B's traffic; then host 2 goes down
+## mid-run: the checks name its instances, and B's v1 transactions fail
+## to reach it while v2's, on host 1, carry on.
+## Run with "just demo System deployment".
+
+"sy:" u_se< "System"
+"t:" u_se< "Strings"
+names := "A v1" "B v1" "B v1" "B v2" "C v1"
+problems := "instance on a down host" "service with no instance up" "on a cycle" "calls more than one service" "host over capacity" "client enters a service with nothing up"
+
+s := sy:e_xample @
+codes := sy:e_xampleCode @
+(hosts, versions, instances, connections, clients) := s
+
+## u:p_ad (k, x): x right-aligned in k characters.
+u:p_ad := { (k, x) -> k t:p_adLeft f_ormat x }
+
+## u:r_eport (title, sys): the system's problems, then ten windows of
+## it, a line per instance (requests, ok, timeouts, mean latency) and
+## the client's totals.
+u:r_eport := { (title, sys) ->
+  p := sy:p_roblems sys
+  p_rob := { j -> r := j s_elect p; "  problem: " c_at (d_isclose (f_irst r) s_elect problems) c_at " (" c_at (f_ormat 2 s_elect r) c_at ")" }
+  c_hecks := { q -> 0 = t_ally q ? e_nclose "  checks: no problems"; '{ j -> p_rob j } m_ap r_ange t_ally q }
+  (st, cl) := (sys, codes, 2026) sy:r_un 10
+  l_ine := { i ->
+    r := i s_elect st
+    c_ol := { j -> j s_elect r }
+    host := sy:Host s_elect i s_elect instances
+    "  " c_at (d_isclose i s_elect names) c_at " on host " c_at (f_ormat host) c_at ": " c_at (u:p_ad (4, c_ol 1)) c_at " calls " c_at (u:p_ad (4, c_ol 2)) c_at " ok " c_at (u:p_ad (3, c_ol 3)) c_at " timeouts, mean " c_at (u:p_ad (3, f_loor (f_loat c_ol 4) / f_loat 1 m_ax c_ol 1)) c_at " ms"
+  }
+  c := f_irst cl
+  client := "  the client: " c_at (f_ormat 1 s_elect c) c_at " transactions, " c_at (f_ormat 2 s_elect c) c_at " ok, " c_at (f_ormat 3 s_elect c) c_at " timed out, " c_at (f_ormat 4 s_elect c) c_at " failed, mean " c_at (f_ormat f_loor (f_loat 5 s_elect c) / f_loat 1 s_elect c) c_at " ms end to end"
+  (e_nclose title) c_at (c_hecks p) c_at ('{ i -> l_ine i } m_ap r_ange t_ally st) c_at e_nclose client
+}
+
+## u:w_eights (w1, w2): the example's versions with B's weights set.
+u:w_eights := { (w1, w2) -> versions + (4 5 r_eshape (9 r_eshape 0) c_at (w1 - 100) c_at (4 r_eshape 0) c_at w2 c_at 5 r_eshape 0) }
+canary := (hosts, u:w_eights (75, 25), instances, connections, clients)
+down := (3 4 r_eshape 1 1 4 1  1 2 4 0  2 1 2 1, u:w_eights (75, 25), instances, connections, clients)
+"\n" t:j_oin (u:r_eport ("B v2 deployed at 0 %:", s)) c_at (u:r_eport ("B v2 at 25 %:", canary)) c_at u:r_eport ("B v2 at 25 %, host 2 down:", down)

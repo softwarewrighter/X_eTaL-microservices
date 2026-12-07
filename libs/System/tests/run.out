@@ -1,0 +1,24 @@
+20 20 0 295
+10 10 0 449
+10 10 0 478
+ 0  0 0   0
+20 20 0 613
+20 20 0 0 1835 590
+ok: A gets every transaction
+ok: B v1's two instances share them, v2 gets none
+ok: every transaction ok
+ok: the same seed, the same run
+ok: the outputs through the code
+ok: host 2 down: A answers, B cannot be reached
+ok: nothing reaches C
+20 20 0 295
+ 5  5 0 211
+ 4  4 0 181
+11 11 0 480
+20 20 0 613
+ok: B's v2 gets a share, the rest the two v1s
+ok: some go to v2
+100 35 65 0 6312 896
+ok: over five windows, some calls to B time out
+ok: each one a timeout at B
+ok: ok and timeouts make all

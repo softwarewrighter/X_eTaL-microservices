@@ -1,0 +1,31 @@
+l:Row : Int
+l:Column : Int
+l:Capacity : Int
+l:Up : Int
+l:Service : Int
+l:Version : Int
+l:Base : Int
+l:Spread : Int
+l:Weight : Int
+l:Host : Int
+l:From : Int
+l:To : Int
+l:Timeout : Int
+l:Entry : Int
+l:Rate : Int
+l:Deadline : Int
+l:DownHost : Int
+l:NoInstance : Int
+l:Cycle : Int
+l:FanOut : Int
+l:Overloaded : Int
+l:BadEntry : Int
+l:s_ervices : (Any a, Num b, Any c, Any d, Any e) => (a, b, c, d, e) -> b
+l:u_p : (Any b, Any c, Any d) => (a, b, Int, c, d) -> a
+l:c_alls : (Any a, Any b, Any c) => (a, Int, b, Int, c) -> Int
+l:p_ath : (Any a, Any b) => ((a, Int, b, Int, Int), Int) -> Int
+l:p_roblems : (Int, Int, Int, Int, Int) -> Int
+l:w_indow : (Num a, Truthy a) => ((a, Int, Int, Int, Int), Box (Int -> Int), Int) -> Int -> (Int, Int)
+l:r_un : (Num a, Truthy a) => ((a, Int, Int, Int, Int), Box (Int -> Int), Int) -> Int -> (Int, Int)
+l:e_xample : (Num a, Num b, Num c, Num d, Num e) => Unit -> (a, b, c, d, e)
+l:e_xampleCode : Unit -> Box (Int -> Int)

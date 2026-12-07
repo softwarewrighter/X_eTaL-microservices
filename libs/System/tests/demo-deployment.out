@@ -1,0 +1,25 @@
+B v2 deployed at 0 %:
+  checks: no problems
+  A v1 on host 1:  200 calls  200 ok   0 timeouts, mean  14 ms
+  B v1 on host 2:  100 calls  100 ok   0 timeouts, mean  44 ms
+  B v1 on host 2:  100 calls  100 ok   0 timeouts, mean  45 ms
+  B v2 on host 1:    0 calls    0 ok   0 timeouts, mean   0 ms
+  C v1 on host 3:  200 calls  200 ok   0 timeouts, mean  29 ms
+  the client: 200 transactions, 200 ok, 0 timed out, 0 failed, mean 88 ms end to end
+B v2 at 25 %:
+  checks: no problems
+  A v1 on host 1:  200 calls  200 ok   0 timeouts, mean  14 ms
+  B v1 on host 2:   80 calls   80 ok   0 timeouts, mean  43 ms
+  B v1 on host 2:   75 calls   75 ok   0 timeouts, mean  45 ms
+  B v2 on host 1:   45 calls   45 ok   0 timeouts, mean  40 ms
+  C v1 on host 3:  200 calls  200 ok   0 timeouts, mean  29 ms
+  the client: 200 transactions, 200 ok, 0 timed out, 0 failed, mean 87 ms end to end
+B v2 at 25 %, host 2 down:
+  problem: instance on a down host (2)
+  problem: instance on a down host (3)
+  A v1 on host 1:  200 calls  200 ok   0 timeouts, mean  14 ms
+  B v1 on host 2:    0 calls    0 ok   0 timeouts, mean   0 ms
+  B v1 on host 2:    0 calls    0 ok   0 timeouts, mean   0 ms
+  B v2 on host 1:   45 calls   45 ok   0 timeouts, mean  40 ms
+  C v1 on host 3:   45 calls   45 ok   0 timeouts, mean  29 ms
+  the client: 200 transactions, 45 ok, 0 timed out, 155 failed, mean 30 ms end to end

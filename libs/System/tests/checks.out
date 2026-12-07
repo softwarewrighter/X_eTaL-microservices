@@ -1,0 +1,12 @@
+ok: three services
+ok: every instance up
+ok: A calls B, B calls C
+ok: the client's path
+ok: the example has no problems
+ok: host 2 down: its instances
+ok: host 2 down: two problems
+ok: C on a down host, host 1 over capacity
+ok: a cycle
+ok: the path stops before a service already on it
+ok: a fan out and a bad entry
+ok: the codes, named

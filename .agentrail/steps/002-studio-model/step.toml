@@ -1,6 +1,6 @@
 number = 2
 slug = "studio-model"
-status = "pending"
+status = "in-progress"
 description = "libs/System (alias sy:), docs/studio.md: a distributed application described ..."
 role = "production"
 context_files = []

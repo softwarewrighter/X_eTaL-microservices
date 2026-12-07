@@ -1,0 +1,29 @@
+#!/usr/bin/env xetal
+# System's description and its checks, with Check. Run with
+# "just run-lib System checks".
+"sy:" u_se< "System"
+"ch:" u_se< "Check"
+s := sy:e_xample @
+(hosts, versions, instances, connections, clients) := s
+"three services" ch:t_est 3 ch:i_s sy:s_ervices s
+"every instance up" ch:t_est 1 1 1 1 1 ch:i_s sy:u_p s
+"A calls B, B calls C" ch:t_est (3 3 r_eshape 0 1 0 0 0 1 0 0 0) ch:i_s sy:c_alls s
+"the client's path" ch:t_est 1 2 3 ch:i_s sy:p_ath (s, 1)
+"the example has no problems" ch:t_est 0 ch:i_s t_ally sy:p_roblems s
+# Problem codes: 1 DownHost, 2 NoInstance, 3 Cycle, 4 FanOut, 5 Overloaded, 6 BadEntry.
+# Host 2 down: B's two v1 instances with it; v2's instance on host 1 keeps B live.
+down := (3 4 r_eshape 1 1 4 1  1 2 4 0  2 1 2 1, versions, instances, connections, clients)
+"host 2 down: its instances" ch:t_est 1 0 0 1 1 ch:i_s sy:u_p down
+"host 2 down: two problems" ch:t_est (2 2 r_eshape 1 2 1 3) ch:i_s sy:p_roblems down
+# Host 3 down: C has no instance; host 1 over capacity (5 instances on it).
+crowded := 6 3 r_eshape 1 1 1  2 1 1  2 1 1  2 2 1  3 1 3  1 1 1
+bad := (3 4 r_eshape 1 1 4 1  1 2 4 1  2 1 2 0, versions, crowded, connections, clients)
+"C on a down host, host 1 over capacity" ch:t_est (3 2 r_eshape 1 5 2 3 5 1) ch:i_s sy:p_roblems bad
+# C calls A: a cycle through all three; the client still walks A B C once.
+loop := (hosts, versions, instances, 3 3 r_eshape 1 2 200  2 3 200  3 1 200, clients)
+"a cycle" ch:t_est (3 2 r_eshape 3 1 3 2 3 3) ch:i_s sy:p_roblems loop
+"the path stops before a service already on it" ch:t_est 1 2 3 ch:i_s sy:p_ath (loop, 1)
+# A calls B and C; a second client enters service 4, which does not exist.
+fan := (hosts, versions, instances, 2 3 r_eshape 1 2 200  1 3 200, 2 3 r_eshape 1 20 200  4 5 200)
+"a fan out and a bad entry" ch:t_est (2 2 r_eshape 4 1 6 2) ch:i_s sy:p_roblems fan
+"the codes, named" ch:t_est 1 2 3 4 5 6 ch:i_s sy:DownHost c_at sy:NoInstance c_at sy:Cycle c_at sy:FanOut c_at sy:Overloaded c_at sy:BadEntry
