@@ -256,10 +256,12 @@ regrouped by what can be built before X_eTaL-FBP delivers.
       five tables, its checks, a client's path and running windows of
       the workload (chains of calls only, for now); the proof of
       concept's A -> B -> C is its example.
-      Step 2, `studio-model`, done 2026-12-06: libs/System, the
-      description as five tables, its checks, a client's path and
-      running windows of the workload (chains of calls only, for now);
-      the proof of concept's A -> B -> C as its example.
+      `studio-grid` done 2026-12-07: the `#studio` page (explorer, grid,
+      inspector, console); hosts added, removed, marked down; services
+      and versions added, instances placed and moved, calls connected,
+      weights, latencies, rates and timeouts set; every change checked
+      by X_eTaL at once, a run of ten windows with badges on the grid;
+      the description shown as X_eTaL.
    6. `breaker`: libs/Resilience (alias `rs:`): the circuit breaker as
       a pure state machine (closed, open, half-open) over a window of
       Envelope outcomes; retries with backoff and seeded jitter, only

@@ -8,6 +8,7 @@ pub mod poc;
 pub mod render;
 pub mod simulator;
 pub mod store;
+pub mod studio;
 
 /// A library as the site shows it.
 pub struct Library {
@@ -67,6 +68,7 @@ pub enum Place {
     Demo(&'static str, &'static str),
     Simulator,
     Poc,
+    Studio,
 }
 
 /// Whether `text` uses `name` under some alias (`lb:s_mooth`), outside
@@ -115,6 +117,9 @@ pub fn used_by(lib: &Library, name: &str) -> Vec<Place> {
     }
     if uses(poc::PROGRAM, name, false) > 0 {
         v.push(Place::Poc);
+    }
+    if uses(&studio::System::example().run_program(10, 1), name, false) > 0 {
+        v.push(Place::Studio);
     }
     v
 }

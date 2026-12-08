@@ -176,3 +176,51 @@ button.chip:disabled { opacity: .6; cursor: progress; }
 .xref .places { display: flex; flex-wrap: wrap; gap: 6px; }
 button.place { padding: 2px 8px; font-size: .85rem; }
 @media (max-width: 760px) { .control { grid-template-columns: 1fr; } .versions { grid-template-columns: 1fr; } }
+
+/* The studio: explorer, grid, inspector; the console below. */
+.studio-panes { display: grid; grid-template-columns: 170px minmax(0, 1fr) 300px; gap: 10px; align-items: start; }
+.studio-panes > div { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px; min-height: 420px; }
+.pane-grid { overflow-x: auto; }
+.explorer ul { list-style: none; margin: 0 0 6px; padding: 0; }
+.explorer li { padding: 3px 6px; border-radius: 6px; cursor: pointer; font-size: .9rem; }
+.explorer li:hover { background: var(--code); }
+.explorer li.current { background: var(--accent); color: var(--bg); }
+.explorer li.down { color: var(--muted); text-decoration: line-through; }
+.studio .label { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 8px 0 4px; }
+.studio .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+.studio button.small { padding: 2px 8px; font-size: .82rem; margin: 2px; }
+.studio button.small.current { background: var(--accent); color: var(--bg); }
+.studio .clients { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.studio .client { font-size: .82rem; border: 1px dashed var(--muted); border-radius: 6px; padding: 2px 8px; }
+.grid { position: relative; }
+.grid .host, .grid .cell { position: absolute; border-radius: 10px; padding: 6px; z-index: 1; }
+.grid .host { background: var(--panel); border: 2px solid var(--line); cursor: pointer; overflow: hidden; }
+.grid .host.target:hover { border-color: var(--gold); }
+.grid .host.current { border-color: var(--accent); }
+.grid .host.down { background: repeating-linear-gradient(45deg, var(--code), var(--code) 8px, var(--panel) 8px, var(--panel) 16px); }
+.grid .host.bad { border-color: var(--err); }
+.grid .cell { border: 2px dashed var(--line); color: var(--muted); font-size: .8rem; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.grid .cell.current { border-color: var(--accent); }
+.grid .hname { font-size: .8rem; font-weight: 600; margin-bottom: 4px; }
+.grid .insts { display: flex; flex-wrap: wrap; gap: 4px; }
+.grid button.inst { padding: 2px 6px; font-size: .8rem; font-weight: 600; border-width: 2px; display: grid; text-align: left; }
+.grid button.inst.current { outline: 3px solid var(--gold); }
+.grid button.inst.bad { text-decoration: line-through; }
+.grid .badge { font-size: .68rem; font-weight: 400; color: var(--muted); }
+svg.calls { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 2; }
+svg.calls line { stroke: var(--accent); stroke-width: 2; }
+svg.calls marker path { fill: var(--accent); }
+svg.calls text { fill: var(--accent); font-size: 11px; text-anchor: middle; }
+.pane-inspector h4 { margin: 4px 0 8px; }
+.pane-inspector .version { border-top: 1px solid var(--line); padding: 6px 0; }
+.pane-inspector .fields { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: .82rem; margin: 4px 0; }
+.pane-inspector .code { display: block; background: var(--code); padding: 2px 6px; border-radius: 4px; margin: 4px 0; }
+.pane-inspector .place, .pane-inspector .conn { font-size: .85rem; margin: 4px 0; }
+.studio input.num { width: 64px; font: inherit; font-size: .85rem; }
+.studio .console { margin-top: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+.studio .console .actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.studio ul.problems { margin: 6px 0; padding-left: 20px; }
+table.numbers { border-collapse: collapse; font-size: .85rem; }
+table.numbers th, table.numbers td { border-bottom: 1px solid var(--line); padding: 2px 10px; text-align: right; }
+table.numbers th:first-child, table.numbers td:first-child, table.numbers td:nth-child(2) { text-align: left; }
+@media (max-width: 1100px) { .studio-panes { grid-template-columns: 1fr; } .studio-panes > div { min-height: 0; } }

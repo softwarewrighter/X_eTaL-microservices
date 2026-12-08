@@ -11,6 +11,10 @@ reordering, `release` milestone release, `chore` agentrail bookkeeping
 (step complete, saga archive), `pin` a move of the X_eTaL,
 X_eTaL-libraries or X_eTaL-FBP pin.
 
+## 2026-12-07
+
+- `feat` the studio on the live demo (step studio-grid), `#studio`: explorer, a 3 by 3 grid of hosts with their instances and arrows for the calls, inspector, console. Add, remove and mark down hosts; add services and versions, place and move instances, connect services, set weights, latencies, capacities, rates, deadlines and timeouts; each change checked by X_eTaL (`sy:p_roblems`) at once, a run of ten windows (`sy:r_un`) with badges on the instances and a table per instance; the description shown as the X_eTaL program the page runs. `site/src/studio.rs` (the model and the program it writes), `studioview.rs` (the page), the cross-reference knows the studio, a site test of checks and runs after edits. Checked in Chrome
+
 ## 2026-12-06
 
 - `chore` saga step studio-model complete

@@ -87,7 +87,15 @@ program ([`site/simulator.xtl`](site/simulator.xtl), shown on the page
 with links to the functions it calls) on Rollout. The
 [first proof of concept](https://softwarewrighter.github.io/X_eTaL-microservices/#poc)
 runs there too: pick a candidate version of service B and watch its
-canary, window by window, until it is promoted or withdrawn.
+canary, window by window, until it is promoted or withdrawn. The
+[studio](https://softwarewrighter.github.io/X_eTaL-microservices/#studio)
+lays out a distributed application on one view: hosts on a grid, the
+services' versions placed on them as instances, the calls between
+services and the clients; select a part to change it (move an
+instance, mark a host down, connect two services, set a weight or a
+timeout), and X_eTaL checks the description at once; run it and the
+System library sends the workload through, with the numbers on each
+instance. The description it writes and runs is shown as X_eTaL.
 
 ```bash
 just serve            # the site, rebuilt on change: http://127.0.0.1:8491/

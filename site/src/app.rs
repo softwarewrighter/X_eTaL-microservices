@@ -16,6 +16,7 @@ use xetal_microservices_site::render::decorated;
 use xetal_microservices_site::{exports, library, ordered, used_by, Library, Place};
 
 use crate::pocview::Poc;
+use crate::studioview::Studio;
 use crate::sim::Simulator;
 
 const REPOSITORY: &str = "https://github.com/softwarewrighter/X_eTaL-microservices";
@@ -26,12 +27,16 @@ const SIMULATOR: &str = "simulator";
 /// The address of the proof of concept.
 const POC: &str = "poc";
 
+/// The address of the studio.
+const STUDIO: &str = "studio";
+
 /// The page an address names besides a library: the simulator, the
-/// proof of concept, or none ("").
+/// proof of concept, the studio, or none ("").
 fn special(hash: &str) -> &'static str {
     match hash {
         SIMULATOR => SIMULATOR,
         POC => POC,
+        STUDIO => STUDIO,
         _ => "",
     }
 }
@@ -265,6 +270,17 @@ pub fn app() -> Html {
             to_top();
         })
     };
+    let open_studio = {
+        let (home, shown, library_menu, page) = (home.clone(), shown.clone(), library_menu.clone(), page.clone());
+        Callback::from(move |_: MouseEvent| {
+            *shown.borrow_mut() = STUDIO.to_string();
+            set_hash(STUDIO);
+            home.set(false);
+            page.set(STUDIO);
+            library_menu.set(false);
+            to_top();
+        })
+    };
     // From the simulator's list of the functions it calls: the library's cross-reference.
     let open_library = {
         let (choose, tab) = (choose.clone(), tab.clone());
@@ -305,10 +321,12 @@ pub fn app() -> Html {
         let try_it = {
             let open = open_simulator.clone();
             let poc = open_poc.clone();
+            let studio = open_studio.clone();
             html! {
                 <>
                 <p><button class="run" onclick={open}>{ "Try it: the progressive deployment simulator (canary, A/B, shadow, rollback)" }</button></p>
                 <p><button class="run" onclick={poc}>{ "Run the first proof of concept: services A -> B -> C, a bad version of B withdrawn automatically" }</button></p>
+                <p><button class="run" onclick={studio}>{ "Open the studio: lay out clients, services and hosts on a grid, connect them, check and run them" }</button></p>
                 </>
             }
         };
@@ -399,13 +417,14 @@ pub fn app() -> Html {
                     }
                     Place::Simulator => html! { <button class="place" onclick={open_simulator.clone()}>{ "the simulator" }</button> },
                     Place::Poc => html! { <button class="place" onclick={open_poc.clone()}>{ "the proof of concept" }</button> },
+                    Place::Studio => html! { <button class="place" onclick={open_studio.clone()}>{ "the studio" }</button> },
                 });
                 let code = Html::from_html_unchecked(AttrValue::from(format!("<code class=\"xtl\">{}</code>", decorated(&format!("{}{name}", l.alias)))));
                 html! { <tr><td>{ code }</td><td class="places">{ for places }</td></tr> }
             });
             html! {
                 <div class="xref">
-                    <p class="hint">{ "Each export, and where it is used: in this library (other exports built on it), the other libraries, the demos, the simulator, the proof of concept." }</p>
+                    <p class="hint">{ "Each export, and where it is used: in this library (other exports built on it), the other libraries, the demos, the simulator, the proof of concept, the studio." }</p>
                     <table><thead><tr><th>{ "Export" }</th><th>{ "Used in" }</th></tr></thead><tbody>{ for rows }</tbody></table>
                 </div>
             }
@@ -434,6 +453,10 @@ pub fn app() -> Html {
                         <span class="name">{ "Proof of concept" }</span>
                         <span class="summary">{ "services A -> B -> C, a canary of B, the bad version withdrawn by Rollout or Health (the research's page 28)" }</span>
                     </li>
+                    <li class={classes!((*page == STUDIO).then_some("current"))} onclick={open_studio.clone()}>
+                        <span class="name">{ "Studio" }</span>
+                        <span class="summary">{ "a distributed application on one 2D view: hosts, instances, calls; check and run it" }</span>
+                    </li>
                     { for nav }
                 </ul>
             </nav>
@@ -447,7 +470,12 @@ pub fn app() -> Html {
             } else if *page == POC {
                 <section>
                     <h2>{ "First proof of concept: a service deployment" }</h2>
-                    <Poc open={open_library} />
+                    <Poc open={open_library.clone()} />
+                </section>
+            } else if *page == STUDIO {
+                <section>
+                    <h2>{ "Studio: a distributed application" }</h2>
+                    <Studio open={open_library} />
                 </section>
             } else {
                 <section>

@@ -3,6 +3,7 @@
 mod app;
 mod pocview;
 mod sim;
+mod studioview;
 
 fn main() {
     console_error_panic_hook::set_once();

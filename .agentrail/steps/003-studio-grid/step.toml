@@ -1,6 +1,6 @@
 number = 3
 slug = "studio-grid"
-status = "pending"
+status = "in-progress"
 description = "The studio page (#studio, docs/studio.md): explorer, a 2D grid of hosts with ..."
 role = "production"
 context_files = []
