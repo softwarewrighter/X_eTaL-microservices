@@ -34,3 +34,4 @@ bin/xetal
 # the scripts' Python: a uv-managed virtual environment (scripts/py makes it)
 /.venv/
 __pycache__/
+site/dist/

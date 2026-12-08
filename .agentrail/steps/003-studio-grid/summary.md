@@ -1,0 +1,1 @@
+The #studio page: explorer, 3x3 grid of hosts with instances and call arrows, inspector, console; edits checked by X_eTaL (sy:p_roblems) live, runs of 10 windows (sy:r_un) with badges and a table; description shown as X_eTaL. site/src/studio.rs model, studioview.rs page, site test; checked in Chrome. Commit 49c4f59.
